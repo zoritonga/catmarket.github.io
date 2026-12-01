@@ -1,0 +1,10 @@
+{
+  "name": "cat-market",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tienda Cat Market con panel de administración (Netlify)",
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}
