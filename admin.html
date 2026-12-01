@@ -299,11 +299,7 @@ const TXT_SCHEMA = [
     ["stat2_n", "Dato 2: número", "32K", "t"],
     ["stat2_l", "Dato 2: texto", "Puffs máx.", "t"],
     ["stat3_n", "Dato 3: número", "24h", "t"],
-    ["stat3_l", "Dato 3: texto", "Entrega local", "t"],
-    ["tag1_t", "Globo 1: título", "Delivery", "t"],
-    ["tag1_s", "Globo 1: texto", "Te lo llevamos", "t"],
-    ["tag2_t", "Globo 2: título", "Sabores", "t"],
-    ["tag2_s", "Globo 2: texto", "En existencia", "t"]
+    ["stat3_l", "Dato 3: texto", "Entrega local", "t"]
   ]},
   { g: "Franja deslizante", f: [
     ["marquee", "Frases (una por renglón)", "Mayoreo y menudeo\nEnvíos a domicilio\nPickup en tienda\nSabores en existencia\nPedidos por WhatsApp\nSolo mayores de 21", "l"]
@@ -317,8 +313,22 @@ const TXT_SCHEMA = [
     ["flv_need", "Aviso si no eligió sabor", "Elige tu sabor antes de agregar.", "t"],
     ["meter_label", "Texto de la barra", "Duración", "t"],
     ["btn_add", "Botón agregar", "Agregar", "t"],
-    ["soldout", "Texto agotado", "Agotado", "t"],
+    ["soldout", "Sello de agotado", "Agotado", "t"],
     ["cat_empty", "Si no hay productos", "Pronto agregaremos productos. Escríbenos por WhatsApp para más información.", "a"]
+  ]},
+  { g: "Hot Sale, ofertas y agotados", f: [
+    ["hs_label", "Etiqueta Hot Sale", "Hot Sale", "t"],
+    ["hs_go", "Botón en la franja roja", "Ver ofertas", "t"],
+    ["hs_cta", "Botón del anuncio grande", "Aprovechar ahora", "t"],
+    ["hs_ends", "Texto sobre el contador", "La oferta termina en", "t"],
+    ["cd_d", "Contador: días", "Días", "t"],
+    ["cd_h", "Contador: horas", "Horas", "t"],
+    ["cd_m", "Contador: minutos", "Min", "t"],
+    ["cd_s", "Contador: segundos", "Seg", "t"],
+    ["save_label", "Texto de ahorro en tarjetas", "Ahorras", "t"],
+    ["soldout_note", "Aviso en producto agotado", "Se agotó · pronto vuelve", "t"],
+    ["notify_btn", "Botón en producto agotado", "Avísame cuando llegue", "t"],
+    ["notify_msg", "Mensaje de WhatsApp «avísame» ({producto} = nombre)", "Hola, ¿me avisan cuando vuelva a haber {producto}?", "a"]
   ]},
   { g: "Cómo pedir", f: [
     ["steps_kicker", "Etiqueta superior", "Así de fácil", "t"],
