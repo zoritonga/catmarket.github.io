@@ -69,16 +69,6 @@ h2{font-size:clamp(2.1rem,5vw,3.4rem)}
 .logo .mark svg{width:30px;height:30px}
 .logo b{color:var(--amber);font-weight:800}
 
-/* ===== 4. AGE GATE ===== */
-#agegate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:radial-gradient(60% 50% at 50% 30%,rgba(255,185,56,.14),transparent 70%),rgba(8,7,12,.97);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-#agegate[hidden]{display:none}
-.gate-box{position:relative;width:min(440px,100%);text-align:center;background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line-2);border-radius:28px;padding:56px 30px 34px;box-shadow:0 40px 90px -30px rgba(0,0,0,.8)}
-.gate-cat{width:120px;height:108px;margin:-112px auto 14px;display:block;filter:drop-shadow(0 14px 24px rgba(255,159,56,.35))}
-.gate-box .logo{justify-content:center;font-size:1.6rem}
-.gate-box h2{font-size:clamp(1.7rem,6vw,2.1rem);margin-top:18px}
-.gate-warn{margin:14px auto 26px;color:var(--muted);font-size:.9rem;max-width:34ch}
-.gate-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.gate-foot{margin-top:18px;font-size:.75rem;color:var(--dim)}
 
 /* ===== 5. HOT SALE ===== */
 #hsBar{position:fixed;top:0;left:0;right:0;height:44px;z-index:55;display:none;align-items:center;justify-content:center;gap:14px;padding:0 16px;background:linear-gradient(90deg,#B3001B,#E5182F 50%,#B3001B);box-shadow:0 6px 24px -8px rgba(229,24,47,.7);color:#fff;font-weight:700;font-size:.88rem;overflow:hidden}
@@ -331,7 +321,6 @@ body.cart-open #toast{opacity:0;visibility:hidden}
   .stats{gap:22px}
   .buy{flex-wrap:wrap}.buy .btn{min-width:150px}
   #hsBar{font-size:.78rem;gap:8px}
-  .gate-actions{grid-template-columns:1fr}
 }
 
 /* ===== HOT SALE · PROMOS · AGOTADO ===== */
@@ -450,22 +439,6 @@ body.hs-on #hsBanner{display:grid;grid-template-columns:1fr auto;gap:28px;align-
   <symbol id="fire" viewBox="0 0 24 24"><path fill="#FFD35A" d="M12 2c1 3.5 5 5.6 5 10.5A5 5 0 0 1 12 18a5 5 0 0 1-5-5c0-2 .9-3.4 2-4.5.2 1.6 1 2.6 2 3 0-3.2.4-6.6 1-9.5z"/><path fill="#FF7A2F" d="M12 22a6.5 6.5 0 0 1-6.5-6.5c0-3 1.7-5 3.2-6.4.3 2 1.3 3.4 2.6 4 .3-2.4 1-4.4 2.4-6.1.6 3 4.8 5 4.8 8.5A6.5 6.5 0 0 1 12 22z" opacity=".9"/></symbol>
   <symbol id="spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z"/></symbol>
 </svg>
-
-<!-- ===== AGE GATE ===== -->
-<div id="agegate" role="dialog" aria-modal="true" aria-labelledby="gateTitle" aria-describedby="gateWarn">
-  <div class="gate-box" id="gateBox">
-    <svg class="gate-cat" viewBox="0 0 64 64" aria-hidden="true"><use href="#catmark"/></svg>
-    <div class="logo"><span><span data-t="brand1">Cat</span> <b data-t="brand2">Market</b></span></div>
-    <h2 id="gateTitle" tabindex="-1" data-t="gate_title">¿Tienes 21 años o más?</h2>
-    <p class="gate-warn" id="gateWarn" data-t="gate_warn">Este sitio vende productos con nicotina. La nicotina es una sustancia química adictiva.</p>
-    <noscript><p class="gate-warn" style="color:#FFD98A">Esta página necesita JavaScript. Si la abriste desde WhatsApp, Drive, Gmail o el visor de archivos, ábrela con Chrome o Safari.</p></noscript>
-    <div class="gate-actions">
-      <button class="btn btn-primary" id="gateYes" type="button" data-t="gate_yes">Sí, entrar</button>
-      <button class="btn btn-ghost" id="gateNo" type="button" data-t="gate_no">No</button>
-    </div>
-    <p class="gate-foot" data-t="gate_foot">Al entrar confirmas que eres mayor de edad.</p>
-  </div>
-</div>
 
 <div id="app">
 
@@ -702,15 +675,6 @@ const TXT_SCHEMA = [
     ["wa_greeting", "Mensaje al abrir WhatsApp", "Hola Cat Market, tengo una consulta", "t"],
     ["meta_title", "Título de la pestaña del navegador", "Cat Market Mérida | Solo para mayores de 21 años", "t"]
   ]},
-  { g: "Ventana de edad", f: [
-    ["gate_title", "Pregunta", "¿Tienes 21 años o más?", "t"],
-    ["gate_warn", "Advertencia", "Este sitio vende productos con nicotina. La nicotina es una sustancia química adictiva.", "a"],
-    ["gate_yes", "Botón Sí", "Sí, entrar", "t"],
-    ["gate_no", "Botón No", "No", "t"],
-    ["gate_foot", "Texto pequeño", "Al entrar confirmas que eres mayor de edad.", "t"],
-    ["gate_denied_t", "Título si responde No", "Acceso denegado", "t"],
-    ["gate_denied_p", "Texto si responde No", "Este sitio es solo para mayores de 21 años. No puedes continuar.", "a"]
-  ]},
   { g: "Menú", f: [
     ["nav_inicio", "Inicio", "Inicio", "t"],
     ["nav_modelos", "Modelos", "Modelos", "t"],
@@ -836,7 +800,6 @@ if (!("inert" in HTMLElement.prototype)) {
     set(v) { this.toggleAttribute("inert", !!v); this.style.pointerEvents = v ? "none" : ""; if (v) this.setAttribute("aria-hidden", "true"); else this.removeAttribute("aria-hidden"); }
   });
 }
-document.getElementById("app").inert = true;
 document.getElementById("cart").inert = true;
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
@@ -876,34 +839,8 @@ function applyTexts() {
 }
 $("#yr").textContent = new Date().getFullYear();
 
-/* ===== C. AGE GATE ===== */
-const app = $("#app"), gate = $("#agegate");
-document.body.classList.add("locked");
-try { $("#gateYes").focus(); } catch (_) {}
-$("#gateYes").addEventListener("click", () => {
-  gate.hidden = true; app.inert = false;
-  document.body.classList.remove("locked");
-  window.scrollTo(0, 0);
-  try { $("#heroTitle").focus({ preventScroll: true }); } catch (_) {}
-  startReveal();
-});
-$("#gateNo").addEventListener("click", () => {
-  $("#gateBox").innerHTML = `
-    <svg class="gate-cat" viewBox="0 0 64 64" aria-hidden="true"><use href="#catmark"/></svg>
-    <div class="logo"><span><span data-t="brand1">Cat</span> <b data-t="brand2">Market</b></span></div>
-    <h2 id="gateTitle" tabindex="-1" data-t="gate_denied_t"></h2>
-    <p class="gate-warn" data-t="gate_denied_p"></p>`;
-  applyTexts();
-  $("#gateTitle").focus();
-});
-gate.addEventListener("keydown", e => {
-  if (e.key !== "Tab") return;
-  const f = $$("button", gate);
-  if (!f.length) { e.preventDefault(); return; }
-  const first = f[0], last = f[f.length - 1];
-  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-});
+/* ===== C. ARRANQUE ===== */
+// Sin pantalla de edad: la tienda se muestra de inmediato (las animaciones arrancan al final del script)
 
 /* ===== D. HEADER Y MENÚ ===== */
 const menuBtn = $("#menuBtn"), nav = $("#nav"), hdr = $("#hdr");
@@ -1255,6 +1192,7 @@ async function syncCatalog() {
 
 applyTexts(); renderGrid(); renderCart(); hsTick();
 syncCatalog();
+startReveal();
 setInterval(() => { if (!document.hidden) syncCatalog(); }, POLL_MS);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) syncCatalog(); });
 </script>
