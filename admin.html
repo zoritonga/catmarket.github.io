@@ -9,6 +9,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22a%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23FFD98A%22/%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%23FFB938%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23FF7A45%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2218%22%20fill%3D%22url%28%23a%29%22/%3E%3Cg%20transform%3D%22translate%286%204%29%20scale%28.82%29%22%3E%3Cpath%20d%3D%22M12%2054c-4-9-4-21%201-29L11%208l13%209c5-2%2011-2%2016%200l13-9-2%2017c5%208%205%2020%201%2029-6%206-34%206-40%200z%22%20fill%3D%22%2316141F%22/%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2236%22%20rx%3D%225%22%20ry%3D%225.6%22%20fill%3D%22%23FFB938%22/%3E%3Cellipse%20cx%3D%2240%22%20cy%3D%2236%22%20rx%3D%225%22%20ry%3D%225.6%22%20fill%3D%22%23FFB938%22/%3E%3Cellipse%20cx%3D%2224%22%20cy%3D%2236%22%20rx%3D%221.6%22%20ry%3D%224.4%22%20fill%3D%22%2316141F%22/%3E%3Cellipse%20cx%3D%2240%22%20cy%3D%2236%22%20rx%3D%221.6%22%20ry%3D%224.4%22%20fill%3D%22%2316141F%22/%3E%3Cpath%20d%3D%22M30%2045h4l-2%202.4z%22%20fill%3D%22%23FF7A8C%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Lobster&family=Pacifico&family=Bungee&family=Righteous&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0B0A10;--bg-2:#100E17;--surface:#16141F;--surface-2:#1F1C2B;--surface-3:#2A2639;--line:rgba(255,255,255,.08);--line-2:rgba(255,255,255,.16);--text:#F6F3EE;--muted:#A39FB0;--dim:#6F6A7F;--amber:#FFB938;--coral:#FF4F6A;--ok:#3DDC97;--warn:#FFB938;--grad:linear-gradient(135deg,#FFD98A 0%,#FFB938 45%,#FF7A45 100%);--r:20px;--font:'Plus Jakarta Sans',system-ui,sans-serif;--display:'Bricolage Grotesque','Plus Jakarta Sans',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
@@ -84,7 +85,7 @@ main{max-width:1160px;margin:auto;padding:24px 20px}
 .pbtns{display:grid;gap:6px}
 .fields{display:grid;gap:10px;align-content:start;min-width:0}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-label.f{display:grid;gap:5px;font-size:.7rem;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+label.f,div.f{display:grid;gap:5px;font-size:.7rem;color:var(--muted);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 label.f input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg);font-size:.92rem;text-transform:none;letter-spacing:0;font-weight:500;color:var(--text);transition:border-color .2s,box-shadow .2s}
 label.f input:focus{border-color:var(--amber);outline:none;box-shadow:0 0 0 3px rgba(255,185,56,.15)}
 .pc-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:4px;padding-top:12px;border-top:1px solid var(--line)}
@@ -138,6 +139,26 @@ details b{color:var(--text)}
 .hs-left{font:800 1.3rem var(--display);font-variant-numeric:tabular-nums;color:#FFC27A}
 .hint{color:var(--muted);font-size:.78rem}
 @media(max-width:560px){.row4{grid-template-columns:1fr 1fr}}
+/* anuncio */
+.an{background:linear-gradient(135deg,rgba(168,85,247,.14),rgba(255,185,56,.06) 45%,var(--surface) 75%)}
+.an.on{border-color:#A855F7;box-shadow:0 0 0 1px rgba(168,85,247,.4),0 18px 40px -24px rgba(168,85,247,.9)}
+.an.on .hs-title p{color:#D8B4FE}
+.an .hs-fire{background:rgba(168,85,247,.16)}
+.row-an{display:grid;grid-template-columns:90px 1fr;gap:10px}
+.an-media{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:start}
+.an-media .ph{aspect-ratio:1/1}
+.an-media .ph img{padding:4%}
+.an-side{display:grid;gap:10px}
+.an-fonts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.an-fonts button{padding:12px 8px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg);color:var(--text);cursor:pointer;display:grid;gap:2px;text-align:center}
+.an-fonts button b{font-size:1.25rem;text-transform:none;letter-spacing:0;color:var(--text);font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an-fonts button small{font:500 .68rem system-ui,sans-serif;color:var(--muted);text-transform:none;letter-spacing:0}
+.an-fonts button[aria-pressed="true"]{border-color:#A855F7;background:rgba(168,85,247,.16);box-shadow:0 0 0 1px #A855F7}
+@media(max-width:560px){.an-fonts{grid-template-columns:1fr 1fr}}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:480px){.an-media{grid-template-columns:110px 1fr}.row2{grid-template-columns:1fr}}
+label.f textarea{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg);font-family:inherit;font-weight:500;font-size:.92rem;text-transform:none;letter-spacing:0;color:var(--text);resize:vertical;min-height:70px}
+label.f textarea:focus{border-color:var(--amber);outline:none}
 /* textos */
 .txs{background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r);padding:18px 20px;margin-bottom:22px}
 .txs-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
@@ -222,6 +243,36 @@ details b{color:var(--text)}
         <span class="hs-left" id="hsLeft" role="timer"></span>
       </div>
       <p class="hint">El texto y el porcentaje se publican solos. El tiempo se aplica al pulsar el botón: el contador empieza a correr desde ese momento. Al desactivar, la franja roja, el contador y los descuentos desaparecen de la tienda.</p>
+    </div>
+  </section>
+
+  <section class="hs an" id="an" aria-label="Anuncio al entrar">
+    <div class="hs-top">
+      <div class="hs-title"><span class="hs-fire" aria-hidden="true">📣</span><div><h2>Anuncio al entrar</h2><p id="anState">Desactivado · tus clientes no ven ningún anuncio</p></div></div>
+      <label class="sw"><input type="checkbox" id="anToggle"><i></i><span id="anLbl">Desactivado</span></label>
+    </div>
+    <div class="hs-body hidden" id="anBody">
+      <div class="row-an">
+        <label class="f">Emoji<input id="anEmoji" maxlength="8" placeholder="🎉"></label>
+        <label class="f">Título del anuncio<input id="anTitulo" maxlength="80" placeholder="¡Nuevos sabores disponibles!"></label>
+      </div>
+      <div class="an-media">
+        <div class="photo">
+          <label class="ph" id="anPh" title="Subir foto del anuncio"><span>＋ Subir foto</span><input type="file" accept="image/*" id="anFile" aria-label="Subir foto del anuncio"></label>
+          <button class="btn btn-sm btn-danger hidden" type="button" id="anNoPh">Quitar foto</button>
+        </div>
+        <div class="an-side">
+          <div class="row2">
+            <label class="f">Precio (MXN)<input id="anPrecio" type="number" min="0" step="1" inputmode="decimal" placeholder="Ej. 199"></label>
+            <label class="f">Precio antes (opcional)<input id="anAntes" type="number" min="0" step="1" inputmode="decimal" placeholder="Ej. 250"></label>
+          </div>
+          <p class="hint">Foto y precio son opcionales. Si pones “precio antes”, sale tachado junto al precio nuevo. Deja el precio vacío para no mostrarlo.</p>
+        </div>
+      </div>
+      <div class="f">Tipo de letra del título<div class="an-fonts" id="anFonts" role="group" aria-label="Tipo de letra del título"></div></div>
+      <label class="f">Mensaje (opcional)<textarea id="anMsg" maxlength="300" rows="3" placeholder="Pasa a ver lo nuevo. Envío gratis este fin de semana."></textarea></label>
+      <label class="f">Texto del botón<input id="anBtn" maxlength="30" placeholder="¡Ver productos!"></label>
+      <p class="hint">Cuando está activado, a cada cliente le aparece este anuncio en grande en cuanto abre la tienda. Los cambios se publican solos.</p>
     </div>
   </section>
 
@@ -472,8 +523,8 @@ async function loadRemote() {
   const r = await fetch(API, { cache: "no-store" }); if (!r.ok) throw new Error("http " + r.status);
   const d = await r.json(); BASE = d.updated || "0";
   readHot(d);
-  textos = readTextos(d);
-  products = Array.isArray(d.products) ? d.products.filter(p => p && p.id !== HS_ID && p.id !== TXT_ID).map(norm) : DEFAULTS.map(norm);
+  textos = readTextos(d); anuncio = readAn(d);
+  products = Array.isArray(d.products) ? d.products.filter(p => p && p.id !== HS_ID && p.id !== TXT_ID && p.id !== AN_ID).map(norm) : DEFAULTS.map(norm);
 }
 const clean = () => products.map(norm);
 let toastT = 0;
@@ -488,7 +539,7 @@ async function push() {
   if (pushing) { again = true; return; }
   pushing = true; setPub("saving");
   try {
-    const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-admin-key": KEY }, body: JSON.stringify({ base: BASE, products: withTx(clean()), hotsale: cleanHot(), textos: cleanTx() }) });
+    const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-admin-key": KEY }, body: JSON.stringify({ base: BASE, products: withAn(withTx(clean())), hotsale: cleanHot(), textos: cleanTx(), anuncio: cleanAn() }) });
     const d = await r.json().catch(() => ({}));
     if (r.status === 409) { setPub("conflict"); toast("Otro dispositivo editó el catálogo. Recarga la página.", true); again = false; }
     else if (r.status === 401) { toast("Sesión inválida. Entra de nuevo.", true); showLock(); }
@@ -518,6 +569,67 @@ function readHot(d) {
 }
 const cleanHot = () => ({ activo: !!hot.activo, fin: hot.fin, texto: hot.texto, descuento: hot.descuento, dur: hot.dur });
 // La config viaja en el campo "hotsale" (el servidor la guarda junto al catálogo).
+
+/* ---------- ANUNCIO AL ENTRAR ---------- */
+const AN_ID = "__anuncio__";
+const AN_FONTS = {
+  fredoka:  { n: "Redonda (Fredoka)",      css: "'Fredoka',system-ui,sans-serif",            q: "Fredoka:wght@600;700" },
+  lobster:  { n: "Elegante (Lobster)",     css: "'Lobster',cursive",                          q: "Lobster" },
+  pacifico: { n: "Manuscrita (Pacifico)",  css: "'Pacifico',cursive",                         q: "Pacifico" },
+  bungee:   { n: "Llamativa (Bungee)",     css: "'Bungee',system-ui,sans-serif",              q: "Bungee" },
+  righteous:{ n: "Moderna (Righteous)",    css: "'Righteous',system-ui,sans-serif",           q: "Righteous" },
+  original: { n: "La de la tienda",        css: "var(--display)",                             q: "" }
+};
+const anDefault = () => ({ activo: false, emoji: "🎉", titulo: "¡Bienvenido a la tienda!", mensaje: "", boton: "¡Ver productos!", imagen: "", precio: 0, antes: 0, letra: "fredoka" });
+let anuncio = anDefault();
+function readAn(d) {
+  let a = d && d.anuncio;
+  if ((!a || typeof a !== "object") && d && Array.isArray(d.products)) {
+    const sp = d.products.find(p => p && p.id === AN_ID);
+    if (sp) { try { a = JSON.parse(decodeURIComponent(escape(atob(String(sp.imagen).split(",")[1] || "")))); } catch (_) {} }
+  }
+  const b = anDefault(); if (!a || typeof a !== "object") return b;
+  return { activo: !!a.activo, emoji: String(a.emoji ?? b.emoji).slice(0, 8), titulo: String(a.titulo || b.titulo).slice(0, 80),
+           mensaje: String(a.mensaje || "").slice(0, 300), boton: String(a.boton || b.boton).slice(0, 30),
+           imagen: /^data:image\//.test(String(a.imagen || "")) ? String(a.imagen) : "", precio: Math.max(0, Number(a.precio) || 0), antes: Math.max(0, Number(a.antes) || 0), letra: a.letra in AN_FONTS ? a.letra : b.letra };
+}
+const cleanAn = () => ({ activo: !!anuncio.activo, emoji: anuncio.emoji, titulo: anuncio.titulo, mensaje: anuncio.mensaje, boton: anuncio.boton, imagen: anuncio.imagen, precio: anuncio.precio, antes: anuncio.antes, letra: anuncio.letra });
+// Respaldo: copia en un registro oculto del catálogo (igual que los textos)
+const withAn = list => list.concat([{ id: AN_ID, nombre: "(anuncio)", tipo: "", nota: "", precio: 0, puffs: 0, disponible: false, sabores: [],
+  imagen: "data:application/json;base64," + btoa(unescape(encodeURIComponent(JSON.stringify(cleanAn())))) }]);
+function renderAn() {
+  $("#anToggle").checked = anuncio.activo; $("#anLbl").textContent = anuncio.activo ? "Activado" : "Desactivado";
+  $("#an").classList.toggle("on", anuncio.activo); $("#anBody").classList.toggle("hidden", !anuncio.activo);
+  $("#anState").textContent = anuncio.activo ? "ACTIVO · tus clientes lo ven al entrar" : "Desactivado · tus clientes no ven ningún anuncio";
+  $("#anEmoji").value = anuncio.emoji; $("#anTitulo").value = anuncio.titulo; $("#anMsg").value = anuncio.mensaje; $("#anBtn").value = anuncio.boton;
+  $("#anPrecio").value = anuncio.precio || ""; $("#anAntes").value = anuncio.antes || "";
+  anPhoto(); anFonts();
+}
+function anFonts() {
+  const t = (anuncio.titulo || "¡Oferta!").slice(0, 18);
+  $("#anFonts").innerHTML = Object.entries(AN_FONTS).map(([k, f]) =>
+    `<button type="button" data-font="${k}" aria-pressed="${anuncio.letra === k}"><b style="font-family:${f.css}">${esc(t)}</b><small>${esc(f.n)}</small></button>`).join("");
+}
+$("#anFonts").addEventListener("click", e => {
+  const b = e.target.closest("button[data-font]"); if (!b) return;
+  anuncio.letra = b.dataset.font; anFonts(); save(true); toast("Tipo de letra: " + AN_FONTS[anuncio.letra].n);
+});
+function anPhoto() {
+  const ph = $("#anPh"), inp = $("#anFile");
+  ph.innerHTML = anuncio.imagen ? `<img src="${esc(anuncio.imagen)}" alt="Foto del anuncio">` : `<span>＋ Subir foto</span>`; ph.appendChild(inp);
+  $("#anNoPh").classList.toggle("hidden", !anuncio.imagen);
+}
+$("#anFile").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+  try { anuncio.imagen = await fitImage(f); anPhoto(); save(true); toast("Foto del anuncio actualizada"); }
+  catch (_) { toast("No se pudo leer esa imagen.", true); }
+});
+$("#anNoPh").addEventListener("click", () => { anuncio.imagen = ""; anPhoto(); save(true); toast("Foto del anuncio quitada"); });
+[["#anPrecio", "precio"], ["#anAntes", "antes"]].forEach(([id, k]) =>
+  $(id).addEventListener("input", e => { anuncio[k] = Math.max(0, Number(e.target.value) || 0); saveSoon(); }));
+$("#anToggle").addEventListener("change", e => { anuncio.activo = e.target.checked; renderAn(); save(true); toast(anuncio.activo ? "Anuncio activado: tus clientes lo verán al entrar" : "Anuncio desactivado"); });
+[["#anEmoji", "emoji"], ["#anTitulo", "titulo"], ["#anMsg", "mensaje"], ["#anBtn", "boton"]].forEach(([id, k]) =>
+  $(id).addEventListener("input", e => { anuncio[k] = e.target.value; if (k === "titulo") anFonts(); saveSoon(); }));
 const hsMs = () => ((hot.dur.d * 24 + hot.dur.h) * 60 + hot.dur.m) * 60000;
 const hsLive = () => hot.activo && hot.fin > Date.now();
 function fmtLeft(ms) { const t = Math.max(0, Math.floor(ms / 1000)), p = n => String(n).padStart(2, "0"); return p(Math.floor(t / 86400)) + "d " + p(Math.floor(t % 86400 / 3600)) + ":" + p(Math.floor(t % 3600 / 60)) + ":" + p(t % 60); }
@@ -595,7 +707,7 @@ function card(p, i) {
 }
 function render() {
   $("#list").innerHTML = products.length ? products.map(card).join("") : `<div class="empty">Aún no hay productos.<br>Pulsa “+ Agregar producto” para crear el primero.</div>`;
-  updateStatus(); renderHot();
+  updateStatus(); renderHot(); renderAn();
 }
 if (!$("#tipos")) { const dl = document.createElement("datalist"); dl.id = "tipos"; dl.innerHTML = TIPOS.map(t => `<option value="${t}">`).join(""); document.body.appendChild(dl); }
 
@@ -691,7 +803,7 @@ async function removeLightBg(src) {
 $("#btnExport").addEventListener("click", () => {
   const bad = products.findIndex(p => !p.nombre.trim());
   if (bad >= 0) { toast("Hay un producto sin nombre. Ponle nombre o elimínalo.", true); const el = $$$(bad); if (el) el.focus(); return; }
-  const blob = new Blob([JSON.stringify({ version: 1, updated: new Date().toISOString(), products: clean(), hotsale: cleanHot(), textos: cleanTx() }, null, 1)], { type: "application/json" });
+  const blob = new Blob([JSON.stringify({ version: 1, updated: new Date().toISOString(), products: clean(), hotsale: cleanHot(), textos: cleanTx(), anuncio: cleanAn() }, null, 1)], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "products.json"; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   toast("Respaldo descargado (opcional: tu tienda ya se publica sola)");
@@ -705,7 +817,7 @@ $("#fileImport").addEventListener("change", async e => {
     const d = JSON.parse(await f.text()), arr = Array.isArray(d) ? d : d.products;
     if (!Array.isArray(arr) || !arr.length || !arr.every(p => p && p.nombre !== undefined)) throw 0;
     if (!confirm(`Se reemplazará tu catálogo actual por los ${arr.length} productos del archivo. ¿Continuar?`)) return;
-    readHot(Array.isArray(d) ? { products: arr } : d); textos = readTextos(Array.isArray(d) ? { products: arr } : d); products = arr.filter(p => p.id !== HS_ID && p.id !== TXT_ID).map(norm); renderTextos(); save(true); render(); toast("Catálogo importado");
+    readHot(Array.isArray(d) ? { products: arr } : d); textos = readTextos(Array.isArray(d) ? { products: arr } : d); anuncio = readAn(Array.isArray(d) ? { products: arr } : d); products = arr.filter(p => p.id !== HS_ID && p.id !== TXT_ID && p.id !== AN_ID).map(norm); renderTextos(); save(true); render(); toast("Catálogo importado");
   } catch (_) { toast("Ese archivo no es un products.json válido.", true); }
 });
 $("#btnReset").addEventListener("click", () => {
