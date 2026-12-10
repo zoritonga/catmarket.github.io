@@ -415,6 +415,44 @@ body.hs-on #hsBanner{display:grid;grid-template-columns:1fr auto;gap:28px;align-
 }
 @media(prefers-reduced-motion:reduce){.burst svg,#hsBar,#hsBar::after{animation:none}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important;scroll-behavior:auto!important}.js .rv{opacity:1}}
+/* ===== ANUNCIO AL ENTRAR ===== */
+.ad{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:20px;background:rgba(6,5,10,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .35s ease}
+.ad.show{opacity:1}
+.ad[hidden]{display:none}
+.ad-card{position:relative;width:min(440px,100%);padding:3px;border-radius:30px;background:conic-gradient(from var(--ad-a,0deg),#FF4F6A,#FFB938,#FFD98A,#A855F7,#FF4F6A);animation:adSpin 4s linear infinite;transform:scale(.7) translateY(30px);transition:transform .55s cubic-bezier(.2,1.5,.3,1);box-shadow:0 30px 90px -20px rgba(255,79,106,.7),0 0 70px -10px rgba(255,185,56,.5)}
+.ad.show .ad-card{transform:none}
+@property --ad-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes adSpin{to{--ad-a:360deg}}
+.ad-in{position:relative;overflow:hidden;border-radius:27px;padding:42px 28px 28px;text-align:center;background:radial-gradient(120% 70% at 50% 0%,rgba(255,122,69,.35),transparent 60%),radial-gradient(80% 60% at 100% 100%,rgba(168,85,247,.25),transparent 60%),#14111C}
+.ad-in::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.14) 50%,transparent 65%);transform:translateX(-120%);animation:adShine 3.2s ease-in-out 1s infinite;pointer-events:none}
+@keyframes adShine{0%{transform:translateX(-120%)}45%,100%{transform:translateX(120%)}}
+.ad-x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);background:rgba(255,255,255,.06);color:var(--text);font-size:1rem;cursor:pointer;display:grid;place-items:center;z-index:2}
+.ad-x:hover{background:rgba(255,255,255,.14)}
+.ad-tag{display:inline-block;padding:5px 14px;border-radius:99px;background:var(--grad);color:#1A1206;font:800 .72rem var(--font);letter-spacing:.14em;text-transform:uppercase;margin-bottom:16px;animation:adPulse 1.6s ease-in-out infinite}
+@keyframes adPulse{50%{transform:scale(1.07);box-shadow:0 0 24px rgba(255,185,56,.6)}}
+.ad-emoji{font-size:4.2rem;line-height:1;margin-bottom:10px;display:block;filter:drop-shadow(0 10px 20px rgba(255,122,69,.5));animation:adBounce 1.4s cubic-bezier(.3,1.6,.5,1) infinite}
+@keyframes adBounce{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-12px) rotate(6deg)}}
+.ad-t{font-family:var(--ad-font,var(--display));padding:.08em .1em .14em;font-size:clamp(1.9rem,7vw,2.6rem);line-height:1.02;font-weight:800;letter-spacing:-.03em;background:linear-gradient(90deg,#FFD98A,#FFB938,#FF7A45,#FF4F6A,#FFD98A);background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:adGrad 3s linear infinite;overflow-wrap:anywhere}
+@keyframes adGrad{to{background-position:200% center}}
+.ad-in [hidden]{display:none!important}
+.ad-in{max-height:calc(100dvh - 40px);overflow-y:auto}
+.ad-img{position:relative;margin:4px auto 12px;width:min(220px,58vw,34vh);aspect-ratio:1/1;border-radius:22px;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(255,185,56,.35),transparent 65%)}
+.ad-img img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 18px 28px rgba(0,0,0,.55));animation:adFloat 3s ease-in-out infinite}
+@keyframes adFloat{50%{transform:translateY(-8px) rotate(-2deg)}}
+.ad-price{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ad-price b{font:800 clamp(2rem,9vw,2.6rem)/1.1 var(--ad-font,var(--display));letter-spacing:-.03em;color:#fff;text-shadow:0 0 26px rgba(255,185,56,.7)}
+.ad-price s{color:var(--muted);font-size:1.05rem;font-weight:600}
+.ad-price em{font-style:normal;padding:4px 10px;border-radius:99px;background:#E5182F;color:#fff;font:800 .8rem var(--font);align-self:center;animation:adPulse 1.6s ease-in-out infinite}
+.ad[data-font=lobster] .ad-t,.ad[data-font=pacifico] .ad-t,.ad[data-font=bungee] .ad-t,.ad[data-font=righteous] .ad-t,.ad[data-font=lobster] .ad-price b,.ad[data-font=pacifico] .ad-price b,.ad[data-font=bungee] .ad-price b,.ad[data-font=righteous] .ad-price b{font-weight:400;letter-spacing:0}
+.ad[data-font=fredoka] .ad-t{font-weight:700;letter-spacing:-.01em}
+.ad[data-font=pacifico] .ad-t{line-height:1.3}
+.ad[data-font=bungee] .ad-t{font-size:clamp(1.6rem,6vw,2.1rem)}
+.ad-m{color:#D9D4E4;margin-top:12px;font-size:1rem;white-space:pre-line;overflow-wrap:anywhere}
+.ad-b{margin-top:24px;width:100%;padding:16px 20px;border:0;border-radius:18px;background:var(--grad);color:#1A1206;font:800 1.05rem var(--font);cursor:pointer;box-shadow:0 14px 30px -10px rgba(255,122,69,.8);transition:transform .2s var(--ease)}
+.ad-b:hover{transform:translateY(-2px) scale(1.02)}
+.ad-spark{position:absolute;width:8px;height:8px;border-radius:2px;opacity:.85;animation:adFall linear infinite;pointer-events:none}
+@keyframes adFall{from{transform:translateY(-30px) rotate(0)}to{transform:translateY(520px) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.ad-img img,.ad-card,.ad-in::before,.ad-tag,.ad-emoji,.ad-t,.ad-spark{animation:none}.ad-spark{display:none}}
 </style>
 </head>
 <body>
@@ -662,6 +700,18 @@ body.hs-on #hsBanner{display:grid;grid-template-columns:1fr auto;gap:28px;align-
 
 </div><!-- /#app -->
 
+<div class="ad" id="ad" hidden role="dialog" aria-modal="true" aria-labelledby="adT">
+  <div class="ad-card"><div class="ad-in" id="adIn">
+    <button class="ad-x" id="adX" type="button" aria-label="Cerrar anuncio">✕</button>
+    <span class="ad-tag">Anuncio</span>
+    <span class="ad-emoji" id="adE" aria-hidden="true"></span>
+    <div class="ad-img" id="adImg" hidden><img id="adPic" alt=""></div>
+    <h2 class="ad-t" id="adT"></h2>
+    <div class="ad-price" id="adP" hidden></div>
+    <p class="ad-m" id="adM"></p>
+    <button class="ad-b" id="adB" type="button"></button>
+  </div></div>
+</div>
 <script>
 /* ===== A. CONFIGURACIÓN EDITABLE ===== */
 // Los textos, el nombre y el número de WhatsApp se editan desde admin.html (sección «Textos de la página»).
@@ -1155,6 +1205,66 @@ function startReveal() {
   document.addEventListener("pointermove", e => { if (!motionOK()) return; mx = e.clientX; my = e.clientY; if (!raf) raf = requestAnimationFrame(aim); }, { passive: true });
 })();
 
+/* ===== ANUNCIO AL ENTRAR (lo controla el panel) ===== */
+const AN_ID = "__anuncio__";
+const AN_FONTS = {
+  fredoka:  { n: "Redonda (Fredoka)",      css: "'Fredoka',system-ui,sans-serif",            q: "Fredoka:wght@600;700" },
+  lobster:  { n: "Elegante (Lobster)",     css: "'Lobster',cursive",                          q: "Lobster" },
+  pacifico: { n: "Manuscrita (Pacifico)",  css: "'Pacifico',cursive",                         q: "Pacifico" },
+  bungee:   { n: "Llamativa (Bungee)",     css: "'Bungee',system-ui,sans-serif",              q: "Bungee" },
+  righteous:{ n: "Moderna (Righteous)",    css: "'Righteous',system-ui,sans-serif",           q: "Righteous" },
+  original: { n: "La de la tienda",        css: "var(--display)",                             q: "" }
+};
+function readAn(d) {
+  let a = d && d.anuncio;
+  if ((!a || typeof a !== "object") && d && Array.isArray(d.products)) {
+    const sp = d.products.find(p => p && p.id === AN_ID);
+    if (sp) { try { a = JSON.parse(decodeURIComponent(escape(atob(String(sp.imagen).split(",")[1] || "")))); } catch (_) {} }
+  }
+  if (!a || typeof a !== "object" || !a.activo || !String(a.titulo || "").trim()) return null;
+  return { emoji: String(a.emoji || "").slice(0, 8), titulo: String(a.titulo).slice(0, 80), mensaje: String(a.mensaje || "").slice(0, 300), boton: String(a.boton || "¡Ver productos!").slice(0, 30),
+           imagen: /^data:image\/|^https?:\/\//.test(String(a.imagen || "")) ? String(a.imagen) : "", precio: Math.max(0, Number(a.precio) || 0), antes: Math.max(0, Number(a.antes) || 0), letra: a.letra in AN_FONTS ? a.letra : "fredoka" };
+}
+let adShown = false, adPrevFocus = null;
+function showAd(a) {
+  if (adShown || !a) return; adShown = true;
+  const box = $("#ad");
+  $("#adE").textContent = a.emoji; $("#adE").hidden = !a.emoji;
+  $("#adT").textContent = a.titulo;
+  const fo = AN_FONTS[a.letra];
+  if (fo.q && !document.querySelector(`link[data-anf="${a.letra}"]`)) { const l = document.createElement("link"); l.rel = "stylesheet"; l.dataset.anf = a.letra;
+    l.href = "https://fonts.googleapis.com/css2?family=" + fo.q + "&display=swap"; document.head.appendChild(l); }
+  $("#ad").style.setProperty("--ad-font", fo.css); $("#ad").dataset.font = a.letra;
+  $("#adImg").hidden = !a.imagen; if (a.imagen) { $("#adPic").src = a.imagen; $("#adPic").alt = a.titulo; $("#adE").hidden = true; }
+  const pr = $("#adP"); pr.hidden = !a.precio;
+  if (a.precio) { const off = a.antes > a.precio ? Math.round((1 - a.precio / a.antes) * 100) : 0;
+    pr.innerHTML = (off ? `<s>${esc(fmt(conv(a.antes)))}</s>` : "") + `<b>${esc(fmt(conv(a.precio)))}</b>` + (off ? `<em>−${off}%</em>` : ""); }
+  $("#adM").textContent = a.mensaje; $("#adM").hidden = !a.mensaje.trim();
+  $("#adB").textContent = a.boton;
+  const inn = $("#adIn"), cols = ["#FF4F6A", "#FFB938", "#FFD98A", "#A855F7", "#3DDC97"];
+  $$(".ad-spark", inn).forEach(x => x.remove());
+  for (let i = 0; i < 18; i++) { const sp = document.createElement("i"); sp.className = "ad-spark";
+    sp.style.cssText = `left:${Math.random() * 100}%;top:-10px;background:${cols[i % cols.length]};animation-duration:${2.5 + Math.random() * 3}s;animation-delay:${-Math.random() * 5}s`; inn.prepend(sp); }
+  adPrevFocus = document.activeElement;
+  box.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add("show")));
+  document.documentElement.style.overflow = "hidden";
+  setTimeout(() => { try { $("#adB").focus(); } catch (_) {} }, 60);
+}
+function closeAd() {
+  const box = $("#ad"); if (box.hidden) return;
+  box.classList.remove("show"); document.documentElement.style.overflow = "";
+  setTimeout(() => { box.hidden = true; }, 350);
+  try { adPrevFocus && adPrevFocus.focus && adPrevFocus.focus(); } catch (_) {}
+}
+$("#adX").addEventListener("click", closeAd);
+$("#adB").addEventListener("click", closeAd);
+$("#ad").addEventListener("click", e => { if (e.target === e.currentTarget) closeAd(); });
+document.addEventListener("keydown", e => {
+  if ($("#ad").hidden) return;
+  if (e.key === "Escape") { closeAd(); return; }
+  if (e.key === "Tab") { const f = [$("#adX"), $("#adB")]; const i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus(); }
+});
+
 /* ===== I. CATÁLOGO EN VIVO (se actualiza solo desde el panel) ===== */
 let catVersion = null, catBusy = false, catLast = "";
 const normP = p => ({ id: String(p.id), nombre: String(p.nombre || ""), tipo: String(p.tipo || ""), nota: String(p.nota || ""), precio: Number(p.precio) || 0, puffs: Number(p.puffs) || 0, imagen: String(p.imagen || ""), disponible: p.disponible !== false, sabores: (Array.isArray(p.sabores) ? p.sabores : []).map(x => ({ n: String((x && x.n) || ""), d: !(x && x.d === false) })).filter(x => x.n) });
@@ -1179,11 +1289,12 @@ async function syncCatalog() {
     if (d.unchanged) return;
     catVersion = d.updated;
     hot = readHot(d); hsTick();
+    showAd(readAn(d));
     const nt = { ...TXT_DEFAULTS, ...readTextos(d) };
     if (JSON.stringify(nt) !== JSON.stringify(T)) { T = nt; applyTexts(); $("#hbCd").innerHTML = ""; renderGrid(); hsTick(); }
     refreshPrices(); renderCart();
     if (!Array.isArray(d.products)) return;
-    const list = d.products.filter(p => p && p.id !== HS_ID && p.id !== TXT_ID).map(normP), sig = sigOf(list);
+    const list = d.products.filter(p => p && p.id !== HS_ID && p.id !== TXT_ID && p.id !== AN_ID).map(normP), sig = sigOf(list);
     if (sig === catLast) return;
     catLast = sig; applyCatalog(list);
   } catch (_) { /* sin servidor: se queda el catálogo integrado */ }
