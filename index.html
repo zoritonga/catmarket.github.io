@@ -1238,6 +1238,11 @@ $("#checkout").addEventListener("click", () => {
     $('input[name="entrega"]').focus(); return;
   }
   const url = `https://wa.me/${WA_NUM()}?text=${encodeURIComponent(buildTicket())}`;
+  // Avisa al panel (inventario) que llegó un pedido; queda pendiente hasta que la tienda lo confirme.
+  try {
+    const items = [...cart].map(([k, q]) => { const p = byId(pid(k)); return p ? { pid: p.id, sabor: flv(k), q, precio: baseMXN(p) } : null; }).filter(Boolean);
+    if (items.length) fetch("/.netlify/functions/inventario", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "pedido", entrega: getMethod(), items }), keepalive: true }).catch(() => {});
+  } catch (_) {}
   const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
   $("#cartMsg").innerHTML = `Abrimos WhatsApp con tu pedido. Envía el mensaje para confirmarlo. <a href="${url}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">¿No se abrió? Toca aquí</a>.`;
 });
