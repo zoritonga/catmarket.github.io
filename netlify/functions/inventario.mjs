@@ -62,7 +62,7 @@ function cleanMov(m) {
     const cajas = num(m.cajas, 0, 1000), porCaja = num(m.porCaja, 1, 1000), costo = num(m.costo, 0, 1e6);
     const piezas = num(m.piezas, 1, 100000);
     if (piezas === null || costo === null) return null;
-    return { ...base, piezas, cajas: cajas ?? 0, porCaja: porCaja ?? 10, costo, comp: mapa(m.comp, 0, 1000) };
+    return { ...base, piezas, cajas: cajas ?? 0, porCaja: porCaja ?? 10, costo, comp: mapa(m.comp, 0, 1000), sab: mapa(m.sab, 0, 100000) };
   }
   if (tipo === "abrir") return base;
   if (tipo === "ajuste") {
