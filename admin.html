@@ -187,6 +187,113 @@ label.f textarea:focus{border-color:var(--amber);outline:none}
 .tx.wide{grid-column:1/-1}
 .txr{white-space:nowrap;flex:none}
 .txl{align-items:flex-end}
+
+/* ---------- inventario ---------- */
+.inv{background:linear-gradient(135deg,rgba(61,220,151,.10),rgba(255,185,56,.05) 45%,var(--surface) 75%)}
+.inv .hs-fire{background:rgba(61,220,151,.14)}
+.inv-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.inv-kpi{position:relative;background:var(--bg-2);border:1px solid var(--line);border-radius:18px;padding:14px 16px;min-width:0}
+.inv-kpi::before{content:attr(data-ic);position:absolute;right:12px;top:10px;font-size:1.1rem;opacity:.9}
+.inv-kpi span{padding-right:26px}
+.inv-kpi b{display:block;font:800 clamp(1.15rem,4.4vw,1.55rem) var(--display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.inv-kpi span{display:block;color:var(--muted);font-size:.76rem;font-weight:600}
+.inv-kpi small{display:block;color:var(--dim);font-size:.72rem;margin-top:2px}
+.inv-kpi.g b{color:var(--ok)}
+.inv-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.inv-bar .spacer{flex:1}
+.inv-bar select{background:var(--surface-2);border:1px solid var(--line-2);border-radius:999px;padding:8px 14px;font-weight:600;font-size:.82rem}
+.inv-form{margin-top:14px;padding:16px;border:1px solid var(--line-2);border-radius:18px;background:var(--bg-2)}
+.inv-tabs{display:flex;overflow-x:auto;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px;width:max-content;max-width:100%;margin-bottom:14px}
+.inv-tabs button{border:0;background:none;border-radius:999px;padding:8px 16px;font-weight:700;font-size:.82rem;color:var(--muted)}
+.inv-tabs button[aria-selected="true"]{background:var(--grad);color:#1a1206}
+.inv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.inv-grid label{display:grid;gap:6px;font-size:.76rem;font-weight:700;color:var(--muted)}
+.inv-grid label.w2{grid-column:span 2}
+.inv-grid input,.inv-grid select{width:100%;background:var(--surface);border:1px solid var(--line-2);border-radius:12px;padding:11px 12px;font-size:.95rem;font-weight:600;color:var(--text);min-height:44px}
+.inv-grid input:focus,.inv-grid select:focus{border-color:var(--amber);outline:none}
+.inv-sum{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.inv-sum p{font-size:.88rem;color:var(--muted)}
+.inv-sum p b{color:var(--text);font-variant-numeric:tabular-nums}
+.inv-sum .up{color:var(--ok)}
+.inv-sum .down{color:#FF8A9B}
+.inv-sum .spacer{flex:1}
+.inv-err{color:#FF8A9B;font-size:.84rem;font-weight:600;min-height:1.2em;margin-top:8px}
+.inv-h3{font:800 1.05rem var(--display);margin:20px 0 10px;display:flex;align-items:baseline;gap:10px}
+.inv-h3 small{font:600 .76rem var(--font);color:var(--dim)}
+.inv-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ic{position:relative;display:flex;flex-direction:column;gap:14px;background:linear-gradient(180deg,var(--surface-2),var(--surface) 60%);border:1px solid var(--line);border-radius:22px;padding:16px;transition:border-color .2s,transform .2s}
+.ic:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.ic.low{border-color:rgba(255,185,56,.45)}
+.ic.out{border-color:rgba(255,79,106,.4)}
+.ic-top{display:flex;align-items:center;gap:12px}
+.ic-img{flex:none;width:56px;height:56px;border-radius:16px;background:radial-gradient(circle at 50% 35%,rgba(255,185,56,.22),rgba(255,255,255,.03) 70%);display:grid;place-items:center;overflow:hidden;font:800 1.1rem var(--display);color:var(--amber)}
+.ic-img img{width:100%;height:100%;object-fit:contain;padding:4px}
+.ic-name{min-width:0;flex:1}
+.ic-name b{display:block;font:800 1.15rem var(--display);letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ic-pill{display:inline-flex;align-items:center;gap:6px;margin-top:4px;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(61,220,151,.12);color:var(--ok)}
+.ic-pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.ic.low .ic-pill{background:rgba(255,185,56,.14);color:var(--amber)}
+.ic.out .ic-pill{background:rgba(255,79,106,.14);color:#FF8A9B}
+.ic.none .ic-pill{background:rgba(163,159,176,.12);color:var(--muted)}
+.ic-stock{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:8px}
+.ic-stock div{background:var(--bg-2);border:1px solid var(--line);border-radius:16px;padding:10px 8px;text-align:center}
+.ic-stock b{display:block;font:800 1.7rem/1 var(--display);font-variant-numeric:tabular-nums}
+.ic-stock span{display:block;margin-top:4px;color:var(--muted);font-size:.72rem;font-weight:600}
+.ic-stock .tot{background:rgba(255,185,56,.08);border-color:rgba(255,185,56,.3)}
+.ic-stock .tot b{color:var(--amber)}
+.ic.out .ic-stock .tot{background:rgba(255,79,106,.08);border-color:rgba(255,79,106,.3)}
+.ic.out .ic-stock .tot b{color:#FF8A9B}
+.ic-bar{height:6px;border-radius:99px;background:var(--surface-3);overflow:hidden;margin-top:-4px}
+.ic-bar i{display:block;height:100%;border-radius:inherit;background:var(--grad);transition:width .4s}
+.ic-barl{display:flex;justify-content:space-between;color:var(--dim);font-size:.7rem;margin-top:-8px}
+.ic-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.ic-grid div{border-radius:14px;padding:10px 12px;background:rgba(255,255,255,.025);border:1px solid var(--line)}
+.ic-grid dt{color:var(--muted);font-size:.72rem;font-weight:600;display:flex;align-items:center;gap:6px}
+.ic-grid dd{margin:2px 0 0;font:800 1.15rem var(--display);font-variant-numeric:tabular-nums}
+.ic-grid dd small{font:600 .7rem var(--font);color:var(--dim);margin-left:3px}
+.ic-grid dd.g{color:var(--ok)}
+.ic-grid dd.r{color:#FF8A9B}
+.ic-pen{margin-left:auto;border:1px solid var(--line-2);background:var(--surface-2);border-radius:999px;padding:2px 9px;font-size:.68rem;font-weight:700;color:var(--amber)}
+.ic-pen:hover{border-color:var(--amber)}
+.ic-pvf{display:flex;gap:6px;margin-top:6px}
+.ic-pvf input{flex:1;min-width:0;background:var(--surface);border:1px solid var(--amber);border-radius:10px;padding:8px 10px;font:800 1.05rem var(--display);color:var(--text)}
+.ic-pvf .btn{padding:6px 10px}
+.ic-grid .sub{display:block;color:var(--dim);font-size:.7rem;margin-top:1px}
+.ic .inv-acts{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:6px;margin-top:auto}
+.ic .inv-acts .btn{min-height:42px;padding-inline:8px;white-space:nowrap}
+.inv-acts{display:flex;gap:6px;flex-wrap:wrap}
+.inv-log{display:grid;gap:6px}
+.inv-mov{display:grid;grid-template-columns:62px 96px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:.84rem}
+.inv-mov time{color:var(--dim);font-variant-numeric:tabular-nums;font-size:.78rem}
+.inv-mov .t{font-size:.68rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:999px;text-align:center}
+.inv-mov .t.venta{background:rgba(61,220,151,.12);color:var(--ok)}
+.inv-mov .t.compra{background:rgba(255,185,56,.12);color:var(--amber)}
+.inv-mov .t.ajuste{background:rgba(120,160,255,.14);color:#9DB8FF}
+.inv-chk{display:flex!important;grid-template-columns:none!important;align-items:center;gap:10px!important;align-self:end;min-height:44px;padding:0 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--text)!important;font-size:.88rem!important;cursor:pointer}
+.inv-step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}
+.inv-step input{text-align:center}
+.inv-step button{min-height:44px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);font:800 1.2rem var(--display);color:var(--text)}
+.inv-step button:hover{border-color:var(--amber);color:var(--amber)}
+.inv-chk.hidden{display:none!important}
+.inv-chk input{width:20px!important;height:20px;min-height:0!important;accent-color:var(--amber)}
+.inv-mov .t.salida{background:rgba(163,159,176,.14);color:var(--muted)}
+.inv-mov .d{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inv-mov .d small{color:var(--dim)}
+.inv-mov .m{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.inv-mov .m small{display:block;font-size:.72rem}
+.inv-mov .m .down{color:#FF8A9B}
+.inv-mov .m .up{color:var(--ok)}
+.inv-empty{color:var(--muted);font-size:.86rem;padding:14px;border:1px dashed var(--line-2);border-radius:14px;text-align:center}
+@media (max-width:760px){
+  .inv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .inv-rows{grid-template-columns:1fr}
+  #iSum{width:100%}.inv-sum .spacer{display:none}.inv-sum .btn{flex:1}
+  .inv-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:18px}
+  .hs-top .inv-acts{width:100%}.hs-top .inv-acts .btn{flex:1}
+  .inv-mov{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"t d x" "f m m"}
+  .inv-mov .t{grid-area:t}.inv-mov .d{grid-area:d}.inv-mov time{grid-area:f}.inv-mov .m{grid-area:m}.inv-mov .x{grid-area:x}
+  .inv-grid label.w2{grid-column:auto}
+}
 </style>
 </head>
 <body>
@@ -223,6 +330,65 @@ label.f textarea:focus{border-color:var(--amber);outline:none}
     <div class="stat"><b id="sOn">0</b><span>Disponibles</span></div>
     <div class="stat"><b id="sOff">0</b><span>Agotados</span></div>
     <div class="pub" id="pub"><span class="dot"></span><p><strong id="pubT">Todo publicado</strong><span id="pubS">Tus clientes ven este catálogo en vivo.</span></p></div>
+  </section>
+
+    <section class="hs inv" id="inv" aria-label="Inventario">
+    <div class="hs-top">
+      <div class="hs-title"><span class="hs-fire" aria-hidden="true">📦</span><div><h2>Inventario</h2><p id="invState">Cargando…</p></div></div>
+      <div class="inv-acts">
+        <button class="btn btn-primary" type="button" data-inv-open="venta">+ Registrar venta</button>
+        <button class="btn" type="button" data-inv-open="compra">+ Entró caja</button>
+      </div>
+    </div>
+
+    <div class="inv-kpis">
+      <div class="inv-kpi" data-ic="📦"><span>Piezas en stock</span><b id="kStock">0</b><small id="kStockS">—</small></div>
+      <div class="inv-kpi" data-ic="💰"><span>Invertido en stock</span><b id="kValor">$0</b><small>a precio de compra</small></div>
+      <div class="inv-kpi" data-ic="🛍️"><span id="kVentaL">Vendido este mes</span><b id="kVenta">$0</b><small id="kVentaS">0 piezas</small></div>
+      <div class="inv-kpi g" data-ic="📈"><span id="kGanL">Ganancia este mes</span><b id="kGan">$0</b><small id="kGanS">—</small></div>
+    </div>
+
+    <form class="inv-form hidden" id="invForm" novalidate>
+      <div class="inv-tabs" role="tablist" aria-label="Tipo de movimiento">
+        <button type="button" role="tab" data-inv-tab="venta" aria-selected="true">Venta</button>
+        <button type="button" role="tab" data-inv-tab="compra" aria-selected="false">Entró caja</button>
+        <button type="button" role="tab" data-inv-tab="salida" aria-selected="false">Salida sin venta</button>
+        <button type="button" role="tab" data-inv-tab="ajuste" aria-selected="false">Ajustar stock</button>
+      </div>
+      <div class="inv-grid">
+        <label class="w2">Producto<select id="iProd" required></select></label>
+        <label>Sabor<select id="iSabor"></select></label>
+        <label data-for="compra ajuste"><span id="lCajas">Cajas</span><input id="iCajas" type="number" inputmode="numeric" min="0" step="1" value="1"></label>
+        <label data-for="compra ajuste">Piezas por caja<input id="iPorCaja" type="number" inputmode="numeric" min="1" step="1" value="10"></label>
+        <label data-for="compra ajuste">Piezas sueltas<input id="iSueltas" type="number" inputmode="numeric" min="0" step="1" value="0"></label>
+        <label data-for="compra ajuste">Costo por pieza ($)<input id="iCosto" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Ej. 280"></label>
+        <label data-for="venta salida">Piezas<input id="iPiezas" type="number" inputmode="numeric" min="1" step="1" value="1"></label>
+        <label data-for="venta">Precio al que se vendió ($ c/u)<input id="iPrecio" type="number" inputmode="decimal" min="0" step="0.5"></label>
+        <label data-for="venta" class="inv-chk"><input id="iEnvioOn" type="checkbox"> Se cobró envío</label>
+        <label data-for="venta" id="lEnvio" class="hidden">Cuánto se cobró de envío ($)<input id="iEnvio" type="number" inputmode="decimal" min="0" step="1" placeholder="Ej. 50"></label>
+        <label data-for="salida">Motivo<select id="iMotivo"><option>Uso propio</option><option>Regalo / cortesía</option><option>Dañado / defectuoso</option><option>Otro</option></select></label>
+        <label>Fecha<input id="iFecha" type="date"></label>
+        <label class="w2">Nota (opcional)<input id="iNota" maxlength="160" placeholder="Cliente, promoción, proveedor…"></label>
+      </div>
+      <div class="inv-sum">
+        <div id="iSum"></div>
+        <div class="spacer"></div>
+        <button class="btn" type="button" id="iCancel">Cancelar</button>
+        <button class="btn btn-primary" type="submit" id="iSave">Guardar venta</button>
+      </div>
+      <div class="inv-err" id="iErr" role="alert"></div>
+    </form>
+
+    <h3 class="inv-h3">Stock por producto <small id="invHint"></small></h3>
+    <div class="inv-rows" id="invRows"></div>
+
+    <div class="inv-bar">
+      <h3 class="inv-h3" style="margin:0">Movimientos</h3>
+      <div class="spacer"></div>
+      <select id="invMes" aria-label="Mes"></select>
+      <button class="btn btn-sm" type="button" id="invCsv">Descargar para Excel</button>
+    </div>
+    <div class="inv-log" id="invLog" style="margin-top:10px"></div>
   </section>
 
   <section class="hs" id="hs" aria-label="Modo Hot Sale">
@@ -823,6 +989,328 @@ $("#txReset").addEventListener("click", () => {
 });
 /* ---------- inicio ---------- */
 showLock();
+</script>
+
+<script>
+/* ---------- INVENTARIO (cajas de 10, costo por pieza, precio real de venta) ---------- */
+(() => {
+  const INV = "/.netlify/functions/inventario";
+  const LOW = 3;
+  let movs = [], loaded = false, mode = "venta", mes = "";
+  const $i = s => document.querySelector(s);
+  const money = n => (n < 0 ? "−$" : "$") + Math.abs(Math.round(n)).toLocaleString("es-MX");
+  const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  const mesNom = m => { const [y, mo] = m.split("-").map(Number); return new Date(y, mo - 1, 1).toLocaleDateString("es-MX", { month: "long", year: "numeric" }); };
+  const prods = () => (typeof products !== "undefined" && Array.isArray(products) ? products : []);
+  const prodById = id => prods().find(p => p.id === id);
+
+  async function call(method, body) {
+    let r;
+    try { r = await fetch(INV, { method, headers: { "content-type": "application/json", "x-admin-key": KEY }, body: body ? JSON.stringify(body) : undefined, cache: "no-store" }); }
+    catch (_) { throw new Error("Sin conexión. Revisa tu internet e intenta de nuevo."); }
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 401) { showLock(); throw new Error("Sesión vencida. Entra de nuevo."); }
+    if (r.status === 404 && !d.error) throw new Error("Falta publicar la función de inventario en Netlify.");
+    if (!r.ok) throw new Error(d.error || "Error " + r.status);
+    return d;
+  }
+
+  /* cálculo: costo promedio ponderado por producto */
+  function calc() {
+    const by = {};
+    const row = (id, nom) => by[id] || (by[id] = { id, nombre: nom, entr: 0, costoTot: 0, vend: 0, sal: 0, porCaja: 10 });
+    for (const m of movs) {
+      const r = row(m.pid, m.producto);
+      if (m.tipo === "compra") { r.entr += m.piezas; r.costoTot += m.piezas * m.costo; if (m.porCaja) r.porCaja = m.porCaja; }
+      else if (m.tipo === "venta") r.vend += m.piezas;
+      else if (m.tipo === "ajuste") { if (m.piezas > 0) { r.entr += m.piezas; r.costoTot += m.piezas * m.costo; } else r.sal -= m.piezas; }
+      else r.sal += m.piezas;
+    }
+    for (const p of prods()) { const r = row(p.id, p.nombre); r.nombre = p.nombre; r.lista = p.precio; }
+    for (const r of Object.values(by)) { r.stock = r.entr - r.vend - r.sal; r.prom = r.entr ? r.costoTot / r.entr : 0; }
+    return by;
+  }
+  const delMes = m => m.fecha.slice(0, 7) === mes;
+
+  function render() {
+    if (!loaded) return;
+    const by = calc();
+    const list = Object.values(by).filter(r => r.entr || prodById(r.id))
+      .sort((a, b) => (b.stock > 0) - (a.stock > 0) || a.nombre.localeCompare(b.nombre));
+    const stock = list.reduce((s, r) => s + Math.max(0, r.stock), 0);
+    const valor = list.reduce((s, r) => s + Math.max(0, r.stock) * r.prom, 0);
+    const vm = movs.filter(m => m.tipo === "venta" && delMes(m));
+    const ingreso = vm.reduce((s, m) => s + m.piezas * m.precio, 0);
+    const gan = vm.reduce((s, m) => s + m.piezas * (m.precio - m.costo), 0);
+    const pzs = vm.reduce((s, m) => s + m.piezas, 0);
+    const envios = vm.reduce((s, m) => s + (m.envio || 0), 0), nEnv = vm.filter(m => m.envio).length;
+    const fuera = vm.filter(m => m.precio < m.lista);
+    const desc = fuera.reduce((s, m) => s + m.piezas * (m.lista - m.precio), 0);
+    const sal = movs.filter(m => m.tipo === "salida" && delMes(m)).reduce((s, m) => s + m.piezas * m.costo, 0);
+    const low = list.filter(r => r.entr && r.stock > 0 && r.stock <= LOW).length, out = list.filter(r => r.entr && r.stock <= 0).length;
+    const esEste = mes === today().slice(0, 7);
+
+    $i("#kStock").textContent = stock.toLocaleString("es-MX");
+    $i("#kStockS").textContent = stock ? "≈ " + (stock / 10).toLocaleString("es-MX", { maximumFractionDigits: 1 }) + " cajas" : "Registra la primera caja";
+    $i("#kValor").textContent = money(valor);
+    $i("#kVentaL").textContent = esEste ? "Vendido este mes" : "Vendido en " + mesNom(mes);
+    $i("#kVenta").textContent = money(ingreso + envios);
+    $i("#kVentaS").textContent = pzs + (pzs === 1 ? " pieza" : " piezas") + (envios ? " · " + money(envios) + " de envíos (" + nEnv + ")" : "") + (fuera.length ? " · " + money(desc) + " en descuentos" : "");
+    $i("#kGanL").textContent = esEste ? "Ganancia este mes" : "Ganancia en " + mesNom(mes);
+    $i("#kGan").textContent = money(gan + envios - sal);
+    $i("#kGanS").textContent = ingreso ? Math.round((gan / ingreso) * 100) + "% de margen" + (sal ? " · −" + money(sal) + " en salidas" : "") : "—";
+    $i("#invState").textContent = !movs.length ? "Sin movimientos todavía · empieza con “Entró caja”"
+      : out || low ? [out && out + " agotado" + (out > 1 ? "s" : ""), low && low + " con poco stock"].filter(Boolean).join(" · ") : "Todo con stock";
+    $i("#invHint").textContent = "aviso cuando quedan " + LOW + " o menos";
+
+    $i("#invRows").innerHTML = list.length ? list.map(r => {
+      const p = prodById(r.id) || {};
+      const st = Math.max(0, r.stock);
+      const cls = !r.entr ? " none" : st <= 0 ? " out" : st <= LOW ? " low" : "";
+      const pill = !r.entr ? "Sin registrar" : st <= 0 ? "Agotado" : st <= LOW ? "Quedan pocas" : "Con stock";
+      const cajas = Math.floor(st / r.porCaja), sueltas = st - cajas * r.porCaja;
+      const vMes = movs.filter(m => m.tipo === "venta" && m.pid === r.id && delMes(m));
+      const vTodas = movs.filter(m => m.tipo === "venta" && m.pid === r.id);
+      const gMes = vMes.reduce((s, m) => s + m.piezas * (m.precio - m.costo), 0);
+      const nMes = vMes.reduce((s, m) => s + m.piezas, 0);
+      const nTodas = vTodas.reduce((s, m) => s + m.piezas, 0);
+      const promReal = nTodas ? vTodas.reduce((s, m) => s + m.piezas * m.precio, 0) / nTodas : 0;
+      const porPieza = r.lista && r.entr ? r.lista - r.prom : 0;
+      const pct = r.entr ? Math.min(100, Math.round((st / r.entr) * 100)) : 0;
+      const ini = esc((r.nombre || "?").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase());
+      return `<article class="ic${cls}" data-pid="${esc(r.id)}">
+        <header class="ic-top">
+          <span class="ic-img">${p.imagen ? `<img src="${esc(p.imagen)}" alt="" loading="lazy">` : ini}</span>
+          <div class="ic-name"><b>${esc(r.nombre || r.id)}</b><span class="ic-pill">${pill}</span></div>
+        </header>
+        <div class="ic-stock">
+          <div><b>${cajas}</b><span>${cajas === 1 ? "caja" : "cajas"} de ${r.porCaja}</span></div>
+          <div><b>${sueltas}</b><span>${sueltas === 1 ? "pieza suelta" : "piezas sueltas"}</span></div>
+          <div class="tot"><b>${st}</b><span>piezas en total</span></div>
+        </div>
+        ${r.entr ? `<div class="ic-bar" aria-hidden="true"><i style="width:${pct}%"></i></div><div class="ic-barl"><span>Queda el ${pct}% de lo que entró</span><span>${r.entr} entraron</span></div>` : ""}
+        <dl class="ic-grid">
+          <div><dt>💸 Precio de compra</dt><dd>${r.entr ? money(r.prom) : "—"}<small>c/u</small></dd><span class="sub">${r.entr ? money(r.prom * r.porCaja) + " la caja" : "aún sin compras"}</span></div>
+          <div class="ic-pv"><dt>🏷️ Precio de venta ${p.id ? `<button type="button" class="ic-pen" data-pv aria-label="Cambiar precio de venta de ${esc(r.nombre)}">✏️ Cambiar</button>` : ""}</dt><dd>${r.lista ? money(r.lista) : "—"}<small>tienda</small></dd><span class="sub">${nTodas ? "real promedio " + money(promReal) : "sin ventas aún"}</span></div>
+          <div><dt>🛍️ Vendidas este mes</dt><dd>${nMes}<small>${nMes === 1 ? "pieza" : "piezas"}</small></dd><span class="sub">${nTodas} en total</span></div>
+          <div><dt>📈 Ganancia este mes</dt><dd class="${gMes < 0 ? "r" : "g"}">${money(gMes)}</dd><span class="sub">${porPieza ? "ganas " + money(porPieza) + " por pieza" : "—"}</span></div>
+        </dl>
+        <footer class="inv-acts">
+          <button class="btn btn-primary" type="button" data-q="venta" ${st > 0 ? "" : "disabled"}>Vender</button>
+          <button class="btn" type="button" data-q="compra">+ Caja</button>
+          <button class="btn" type="button" data-q="ajuste">Editar</button>
+        </footer>
+      </article>`;
+    }).join("") : '<div class="inv-empty">Agrega productos al catálogo para empezar a llevar su stock.</div>';
+
+    const meses = [...new Set([today().slice(0, 7), ...movs.map(m => m.fecha.slice(0, 7))])].sort().reverse();
+    $i("#invMes").innerHTML = meses.map(m => `<option value="${m}" ${m === mes ? "selected" : ""}>${mesNom(m)}</option>`).join("");
+
+    const log = movs.filter(delMes).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.creado - a.creado);
+    $i("#invLog").innerHTML = log.length ? log.map(m => {
+      const f = new Date(m.fecha + "T12:00").toLocaleDateString("es-MX", { day: "numeric", month: "short" });
+      const nom = esc(m.producto || (prodById(m.pid) || {}).nombre || m.pid) + (m.sabor ? ` <small>· ${esc(m.sabor)}</small>` : "");
+      const det = m.tipo === "ajuste" ? "conteo corregido" : m.tipo === "compra" ? `${m.piezas} pzas${m.cajas ? ` (${m.cajas}×${m.porCaja})` : ""}`
+        : m.piezas + (m.piezas === 1 ? " pza" : " pzas");
+      let mon = "";
+      if (m.tipo === "venta") {
+        const dif = m.precio - m.lista;
+        mon = `${money(m.piezas * m.precio + (m.envio || 0))}<small>${m.envio ? "incluye envío " + money(m.envio) + " · " : ""}${m.piezas > 1 ? money(m.precio) + " c/u · " : ""}${dif ? `<span class="${dif < 0 ? "down" : "up"}">${dif < 0 ? "−" : "+"}${money(Math.abs(dif))} vs tienda</span>` : "precio de tienda"}</small>`;
+      } else if (m.tipo === "compra") mon = `${money(m.piezas * m.costo)}<small>${money(m.costo)} c/u</small>`;
+      else if (m.tipo === "ajuste") mon = `${m.piezas > 0 ? "+" : "−"}${Math.abs(m.piezas)} pzas<small>quedaron ${m.queda ?? "—"} en stock</small>`;
+      else mon = `${esc(m.motivo)}<small>costo ${money(m.piezas * m.costo)}</small>`;
+      const t = { venta: "🛍️ Venta", compra: "📦 Entrada", salida: "↩️ Salida", ajuste: "✏️ Ajuste" }[m.tipo];
+      return `<div class="inv-mov"><time>${f}</time><span class="t ${m.tipo}">${t}</span><span class="d" title="${esc(m.nota)}">${nom} · ${det}${m.nota ? ` <small>— ${esc(m.nota)}</small>` : ""}</span><span class="m">${mon}</span><button class="btn btn-sm icon btn-danger x" type="button" data-del="${esc(m.id)}" aria-label="Borrar movimiento" title="Borrar">✕</button></div>`;
+    }).join("") : `<div class="inv-empty">Sin movimientos en ${mesNom(mes)}.</div>`;
+  }
+
+  /* ---------- formulario ---------- */
+  const f = $i("#invForm");
+  function fillProds(sel) {
+    const opts = prods().map(p => `<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join("");
+    $i("#iProd").innerHTML = opts || '<option value="">(Agrega productos al catálogo)</option>';
+    if (sel) $i("#iProd").value = sel;
+    fillSabores();
+  }
+  function fillSabores() {
+    const p = prodById($i("#iProd").value);
+    const sab = p ? p.sabores.map(s => s.n) : [];
+    $i("#iSabor").innerHTML = `<option value="">${mode === "compra" ? "Surtido / varios" : "Sin especificar"}</option>` + sab.map(s => `<option>${esc(s)}</option>`).join("");
+    if (mode === "venta") $i("#iPrecio").value = p ? p.precio : "";
+    if (mode === "ajuste") prefillAjuste();
+    if (mode === "compra") { const r = calc()[$i("#iProd").value]; if (r && r.prom && !$i("#iCosto").value) $i("#iCosto").value = Math.round(r.prom * 100) / 100; }
+    summary();
+  }
+  function setMode(m) {
+    mode = m;
+    f.querySelectorAll("[data-inv-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.invTab === m)));
+    f.querySelectorAll("[data-for]").forEach(l => l.classList.toggle("hidden", !l.dataset.for.split(" ").includes(m)));
+    $i("#iSave").textContent = { venta: "Guardar venta", compra: "Guardar entrada", salida: "Guardar salida", ajuste: "Guardar stock" }[m];
+    $i("#lCajas").textContent = m === "ajuste" ? "Cajas completas que tienes" : "Cajas";
+    $i("#lEnvio").classList.toggle("hidden", m !== "venta" || !$i("#iEnvioOn").checked);
+    if (m === "ajuste") prefillAjuste();
+    $i("#iErr").textContent = "";
+    fillSabores();
+  }
+  function prefillAjuste() {
+    const r = calc()[$i("#iProd").value] || { stock: 0, porCaja: 10, prom: 0 };
+    const pc = r.porCaja || 10, st = Math.max(0, r.stock || 0);
+    $i("#iPorCaja").value = pc; $i("#iCajas").value = Math.floor(st / pc); $i("#iSueltas").value = st - Math.floor(st / pc) * pc;
+    $i("#iCosto").value = r.prom ? Math.round(r.prom * 100) / 100 : "";
+  }
+  function open(m, pid) {
+    if (!loaded) { toast("El inventario aún no carga.", true); return; }
+    f.classList.remove("hidden");
+    $i("#iFecha").value = today(); $i("#iNota").value = ""; $i("#iPiezas").value = 1;
+    $i("#iCajas").value = 1; $i("#iSueltas").value = 0; $i("#iCosto").value = ""; $i("#iPorCaja").value = 10;
+    $i("#iEnvioOn").checked = false; $i("#iEnvio").value = "";
+    fillProds(pid || $i("#iProd").value);
+    setMode(m);
+    f.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    setTimeout(() => (pid ? ({ venta: $i("#iPrecio"), ajuste: $i("#iCajas") }[m] || $i("#iCosto")) : $i("#iProd")).focus(), 250);
+  }
+  const n = id => Number($i(id).value) || 0;
+  function piezasCompra() { return Math.round(n("#iCajas")) * Math.round(n("#iPorCaja")) + Math.round(n("#iSueltas")); }
+  function summary() {
+    const r = calc()[$i("#iProd").value] || { stock: 0, prom: 0 };
+    const el = $i("#iSum");
+    if (mode === "compra") {
+      const pz = piezasCompra(), c = n("#iCosto");
+      el.innerHTML = `<p><b>${pz}</b> piezas · invertiste <b>${money(pz * c)}</b>${n("#iPorCaja") && c ? ` · ${money(c * n("#iPorCaja"))} por caja` : ""} · quedarán <b>${r.stock + pz}</b> en stock</p>`;
+    } else if (mode === "ajuste") {
+      const real = piezasCompra(), dif = real - Math.max(0, r.stock || 0);
+      el.innerHTML = `<p>Sistema: <b>${Math.max(0, r.stock || 0)}</b> · tienes realmente <b>${real}</b> → ${dif ? `<b class="${dif < 0 ? "down" : "up"}">${dif > 0 ? "+" : "−"}${Math.abs(dif)} pzas</b>` : "sin cambios"}</p>`;
+    } else if (mode === "venta") {
+      const pz = Math.round(n("#iPiezas")), pr = n("#iPrecio"), p = prodById($i("#iProd").value), lista = p ? p.precio : pr, dif = pr - lista;
+      const gan = (pr - r.prom) * pz, env = $i("#iEnvioOn").checked ? n("#iEnvio") : 0;
+      el.innerHTML = `<p>Total <b>${money(pz * pr + env)}</b>${env ? ` (incluye envío ${money(env)})` : ""}` + (r.prom ? ` · ganancia <b class="${gan < 0 ? "down" : "up"}">${money(gan)}</b>` : ` · <span class="down">sin costo registrado</span>`)
+        + (dif ? ` · <span class="${dif < 0 ? "down" : "up"}">${dif < 0 ? "−" : "+"}${money(Math.abs(dif))} por pieza vs tienda (${money(lista)})</span>` : "")
+        + ` · quedan <b>${r.stock - pz}</b></p>`;
+    } else {
+      const pz = Math.round(n("#iPiezas"));
+      el.innerHTML = `<p>Sale del stock a costo <b>${money(pz * r.prom)}</b> · quedan <b>${r.stock - pz}</b></p>`;
+    }
+  }
+
+  async function submit(e) {
+    e.preventDefault();
+    const err = $i("#iErr"); err.textContent = "";
+    const pid = $i("#iProd").value, p = prodById(pid), r = calc()[pid] || { stock: 0, prom: 0 };
+    if (!p) { err.textContent = "Elige un producto."; return; }
+    const base = { tipo: mode, pid, producto: p.nombre, sabor: $i("#iSabor").value, fecha: $i("#iFecha").value || today(), nota: $i("#iNota").value.trim() };
+    let mov;
+    if (mode === "ajuste") {
+      const real = piezasCompra(), st = Math.max(0, r.stock || 0), dif = real - st;
+      if (!dif) { err.textContent = "El stock ya es " + st + ". No hay nada que cambiar."; return; }
+      const c = Number($i("#iCosto").value) || r.prom || 0;
+      if (dif > 0 && !c) { err.textContent = "Pon el costo por pieza para valorar las piezas que agregas."; $i("#iCosto").focus(); return; }
+      mov = { ...base, sabor: "", piezas: dif, costo: Math.round(c * 100) / 100, porCaja: Math.round(n("#iPorCaja")) || 10, queda: real };
+    } else if (mode === "compra") {
+      const pz = piezasCompra(), c = $i("#iCosto").value;
+      if (pz < 1) { err.textContent = "Pon cuántas cajas o piezas entraron."; $i("#iCajas").focus(); return; }
+      if (c === "" || Number(c) < 0) { err.textContent = "Pon el costo por pieza (lo que te costó cada vape)."; $i("#iCosto").focus(); return; }
+      mov = { ...base, piezas: pz, cajas: Math.round(n("#iCajas")), porCaja: Math.round(n("#iPorCaja")) || 10, costo: Number(c) };
+    } else {
+      const pz = Math.round(n("#iPiezas"));
+      if (pz < 1) { err.textContent = "Pon cuántas piezas."; $i("#iPiezas").focus(); return; }
+      if (pz > r.stock) { err.textContent = r.stock > 0 ? `Solo hay ${r.stock} en stock de ${p.nombre}.` : `No hay stock registrado de ${p.nombre}. Primero registra la caja en “Entró caja”.`; return; }
+      mov = { ...base, piezas: pz, costo: Math.round(r.prom * 100) / 100 };
+      if (mode === "venta") {
+        const pr = $i("#iPrecio").value;
+        if (pr === "" || Number(pr) < 0) { err.textContent = "Pon el precio al que se vendió."; $i("#iPrecio").focus(); return; }
+        mov.precio = Number(pr); mov.lista = p.precio;
+        if ($i("#iEnvioOn").checked) {
+          const ev = $i("#iEnvio").value;
+          if (ev === "" || Number(ev) <= 0) { err.textContent = "Pon cuánto se cobró de envío."; $i("#iEnvio").focus(); return; }
+          mov.envio = Number(ev);
+        }
+      } else mov.motivo = $i("#iMotivo").value;
+    }
+    const btn = $i("#iSave"); btn.disabled = true;
+    try {
+      const d = await call("POST", { op: "add", mov });
+      movs = d.movs; mes = mov.fecha.slice(0, 7);
+      f.classList.add("hidden"); render();
+      toast({ venta: "Venta guardada", compra: "Entrada guardada", salida: "Salida guardada", ajuste: "Stock actualizado" }[mode] + " · quedan " + (calc()[pid] || {}).stock + " de " + p.nombre);
+    } catch (ex) { err.textContent = ex.message; }
+    finally { btn.disabled = false; }
+  }
+
+  async function del(id) {
+    const m = movs.find(x => x.id === id); if (!m) return;
+    if (!confirm(`¿Borrar este movimiento?\n${m.producto} · ${m.piezas > 0 ? m.piezas : "−" + Math.abs(m.piezas)} pzas (${m.fecha})\nEl stock y la ganancia se recalculan.`)) return;
+    try { const d = await call("POST", { op: "del", id }); movs = d.movs; render(); toast("Movimiento borrado"); }
+    catch (ex) { toast(ex.message, true); }
+  }
+
+  function csv() {
+    const head = ["Fecha", "Tipo", "Producto", "Sabor", "Piezas", "Cajas", "Costo c/u", "Precio venta c/u", "Precio tienda c/u", "Envío cobrado", "Total", "Ganancia", "Motivo", "Nota"];
+    const rows = movs.slice().sort((a, b) => a.fecha.localeCompare(b.fecha) || a.creado - b.creado).map(m => [
+      m.fecha, m.tipo, m.producto, m.sabor, m.piezas, m.cajas || "", m.costo, m.precio ?? "", m.lista ?? "", m.envio || "",
+      m.tipo === "venta" ? m.piezas * m.precio + (m.envio || 0) : m.piezas * m.costo,
+      m.tipo === "venta" ? Math.round((m.piezas * (m.precio - m.costo) + (m.envio || 0)) * 100) / 100 : m.tipo === "salida" ? -m.piezas * m.costo : "",
+      m.motivo || "", m.nota]);
+    const q = v => { const s = String(v ?? ""); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+    const blob = new Blob(["﻿" + [head, ...rows].map(r => r.map(q).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "inventario-cat-market-" + today() + ".csv"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  }
+
+  async function load() {
+    $i("#invState").textContent = "Cargando…";
+    try { const d = await call("GET"); movs = Array.isArray(d.movs) ? d.movs : []; loaded = true; mes = today().slice(0, 7); render(); }
+    catch (ex) { $i("#invState").textContent = ex.message; }
+  }
+
+  ["#iCajas", "#iSueltas", "#iPiezas"].forEach(sel => {
+    const inp = $i(sel), w = document.createElement("div");
+    w.className = "inv-step"; inp.replaceWith(w);
+    const mk = (t, d) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.setAttribute("aria-label", d > 0 ? "Sumar uno" : "Restar uno");
+      b.addEventListener("click", () => { inp.value = Math.max(Number(inp.min) || 0, (Number(inp.value) || 0) + d); inp.dispatchEvent(new Event("input", { bubbles: true })); }); return b; };
+    w.append(mk("−", -1), inp, mk("+", 1));
+  });
+  document.querySelectorAll("[data-inv-open]").forEach(b => b.addEventListener("click", () => open(b.dataset.invOpen)));
+  f.querySelectorAll("[data-inv-tab]").forEach(b => b.addEventListener("click", () => setMode(b.dataset.invTab)));
+  $i("#iProd").addEventListener("change", () => { $i("#iCosto").value = ""; fillSabores(); });
+  f.addEventListener("input", summary);
+  $i("#iEnvioOn").addEventListener("change", e => { $i("#lEnvio").classList.toggle("hidden", !e.target.checked); if (e.target.checked) $i("#iEnvio").focus(); summary(); });
+  f.addEventListener("submit", submit);
+  $i("#iCancel").addEventListener("click", () => f.classList.add("hidden"));
+  $i("#invMes").addEventListener("change", e => { mes = e.target.value; render(); });
+  $i("#invCsv").addEventListener("click", csv);
+  $i("#invRows").addEventListener("click", e => {
+    if (e.target.closest("[data-pvx]")) { render(); return; }
+    const pv = e.target.closest("[data-pv]");
+    if (pv) {
+      const pid = pv.closest("[data-pid]").dataset.pid, p = prodById(pid), box = pv.closest(".ic-pv");
+      box.innerHTML = `<dt>🏷️ Nuevo precio de venta</dt><form class="ic-pvf" data-pvf="${esc(pid)}"><input type="number" inputmode="decimal" min="1" step="1" value="${p.precio || ""}" aria-label="Precio de venta de ${esc(p.nombre)}"><button class="btn btn-sm btn-primary" type="submit">Guardar</button><button class="btn btn-sm" type="button" data-pvx aria-label="Cancelar">✕</button></form><span class="sub">También cambia el precio en la tienda</span>`;
+      const inp = box.querySelector("input"); inp.focus(); inp.select();
+      inp.addEventListener("keydown", ev => { if (ev.key === "Escape") render(); });
+      return;
+    }
+    const b = e.target.closest("[data-q]"); if (b) open(b.dataset.q, b.closest("[data-pid]").dataset.pid);
+  });
+  $i("#invRows").addEventListener("submit", e => {
+    const fm = e.target.closest("[data-pvf]"); if (!fm) return;
+    e.preventDefault();
+    const p = prodById(fm.dataset.pvf), v = Math.round(Number(fm.querySelector("input").value) * 100) / 100;
+    if (!p) return;
+    if (!(v > 0)) { toast("Pon un precio mayor a $0.", true); fm.querySelector("input").focus(); return; }
+    const antes = p.precio; p.precio = v;
+    if (typeof window.render === "function") window.render(); else render();
+    if (typeof saveSoon === "function") saveSoon();
+    toast(`${p.nombre}: ${money(antes)} → ${money(v)} · publicándose en la tienda`);
+  });
+  $i("#invLog").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (b) del(b.dataset.del); });
+
+  /* se engancha al panel existente: carga al entrar y se refresca al editar el catálogo */
+  const _open = openPanel;
+  openPanel = function () { _open.apply(this, arguments); load(); };
+  const _render = render;
+  window.__invRender = _render;
+  const catRender = window.render;
+  if (typeof catRender === "function") window.render = function () { const out = catRender.apply(this, arguments); _render(); return out; };
+})();
 </script>
 </body>
 </html>
