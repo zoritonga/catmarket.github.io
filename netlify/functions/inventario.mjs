@@ -31,12 +31,21 @@ const num = (v, min, max) => {
   return Number.isFinite(n) && n >= min && n <= max ? n : null;
 };
 const txt = (v, n) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, n);
+const mapa = (o, min, max) => {
+  const out = {};
+  if (!o || typeof o !== "object") return out;
+  for (const [k, v] of Object.entries(o).slice(0, 80)) {
+    const key = txt(k, 40), n = num(v, min, max);
+    if (key && n) out[key] = Math.round(n);
+  }
+  return out;
+};
 const day = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : new Date().toISOString().slice(0, 10));
 
 // Normaliza un movimiento; devuelve null si no es válido.
 function cleanMov(m) {
   if (!m || typeof m !== "object") return null;
-  const tipo = ["compra", "venta", "salida", "ajuste"].includes(m.tipo) ? m.tipo : null;
+  const tipo = ["compra", "venta", "salida", "ajuste", "abrir"].includes(m.tipo) ? m.tipo : null;
   const pid = txt(m.pid, 80);
   if (!tipo || !pid) return null;
   const base = {
@@ -53,20 +62,26 @@ function cleanMov(m) {
     const cajas = num(m.cajas, 0, 1000), porCaja = num(m.porCaja, 1, 1000), costo = num(m.costo, 0, 1e6);
     const piezas = num(m.piezas, 1, 100000);
     if (piezas === null || costo === null) return null;
-    return { ...base, piezas, cajas: cajas ?? 0, porCaja: porCaja ?? 10, costo };
+    return { ...base, piezas, cajas: cajas ?? 0, porCaja: porCaja ?? 10, costo, comp: mapa(m.comp, 0, 1000) };
   }
+  if (tipo === "abrir") return base;
   if (tipo === "ajuste") {
-    const piezas = num(m.piezas, -100000, 100000), costo = num(m.costo, 0, 1e6);
-    if (!piezas || costo === null) return null;
-    return { ...base, piezas, costo, porCaja: num(m.porCaja, 1, 1000) ?? 10, queda: num(m.queda, 0, 100000) ?? 0 };
+    const costo = num(m.costo, 0, 1e6), dCajas = Math.round(num(m.dCajas, -1000, 1000) || 0), dSueltas = mapa(m.dSueltas, -100000, 100000);
+    const piezas = num(m.piezas, -100000, 100000) || 0;
+    if (costo === null || (!dCajas && !piezas && !Object.keys(dSueltas).length)) return null;
+    return { ...base, piezas, costo, dCajas, dSueltas, porCaja: num(m.porCaja, 1, 1000) ?? 10 };
   }
   const piezas = num(m.piezas, 1, 100000), costo = num(m.costo, 0, 1e6);
   if (piezas === null || costo === null) return null;
   if (tipo === "venta") {
     const precio = num(m.precio, 0, 1e6), lista = num(m.lista, 0, 1e6);
     if (precio === null) return null;
-    const envio = num(m.envio, 0, 1e5);
-    return { ...base, piezas, costo, precio, lista: lista ?? precio, ...(envio ? { envio } : {}) };
+    const envio = num(m.envio, 0, 1e5), modo = m.modo === "caja" ? "caja" : "pieza";
+    const cajas = modo === "caja" ? num(m.cajas, 1, 1000) : null;
+    if (modo === "caja" && cajas === null) return null;
+    const credito = m.credito === true;
+    return { ...base, piezas, costo, precio, lista: lista ?? precio, modo, ...(cajas ? { cajas } : {}), ...(envio ? { envio } : {}),
+      ...(credito ? { credito, cliente: txt(m.cliente, 60), pagado: m.pagado === true, ...(m.pagado === true ? { pagadoEn: day(m.pagadoEn) } : {}) } : {}) };
   }
   return { ...base, piezas, costo, motivo: txt(m.motivo, 40) || "Otro" };
 }
@@ -93,6 +108,11 @@ export default async (req) => {
       const before = data.movs.length;
       data.movs = data.movs.filter(m => m.id !== id);
       if (data.movs.length === before) return json({ error: "Ese movimiento ya no existe" }, 404);
+    } else if (body.op === "pagar") {
+      const v = data.movs.find(m => m.id === txt(body.id, 40) && m.tipo === "venta" && m.credito);
+      if (!v) return json({ error: "Esa venta a crédito ya no existe" }, 404);
+      v.pagado = body.pagado !== false;
+      if (v.pagado) v.pagadoEn = day(body.fecha); else delete v.pagadoEn;
     } else if (body.op === "restore") {
       if (!Array.isArray(body.movs)) return json({ error: "Respaldo inválido" }, 400);
       data.movs = body.movs.slice(0, MAX_MOVS).map(cleanMov).filter(Boolean);
