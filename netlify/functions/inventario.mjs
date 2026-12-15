@@ -1,11 +1,15 @@
 // Inventario privado de Cat Market: compras por caja, ventas a precio real y salidas.
-// Vive en /.netlify/functions/inventario y NUNCA es público: cada llamada valida la misma
-// contraseña del panel contra /api/products?auth=1, así no hay que configurar nada nuevo.
+// Vive en /.netlify/functions/inventario. Todo pide la contraseña del panel (se valida contra
+// /api/products?auth=1), salvo op "pedido": la tienda avisa que alguien envió su carrito por
+// WhatsApp. Ese pedido queda pendiente y solo cuenta en el stock cuando el panel lo confirma.
 import { getStore } from "@netlify/blobs";
 
 const KEY = "movimientos";
 const MAX_MOVS = 20000;
 const okKeys = new Map(); // huella de contraseña -> vence (ms)
+const PED_KEY = "pedidos";
+const MAX_PEND = 300;
+const hits = new Map(); // ip -> [ms] para frenar abusos del endpoint público
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -41,6 +45,45 @@ const mapa = (o, min, max) => {
   return out;
 };
 const day = v => (/^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : new Date().toISOString().slice(0, 10));
+
+const hoyMerida = () => new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10);
+
+// Pedido público desde la tienda: precios y productos se validan contra el catálogo.
+async function nuevoPedido(req, body, store) {
+  const ip = req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-forwarded-for") || "?";
+  const now = Date.now(), recent = (hits.get(ip) || []).filter(t => now - t < 10 * 60e3);
+  if (recent.length >= 8) return json({ error: "Demasiados pedidos seguidos" }, 429);
+  hits.set(ip, [...recent, now]);
+  if (hits.size > 5000) hits.clear();
+
+  const r = await fetch(new URL("/api/products", req.url), { cache: "no-store" });
+  const cat = await r.json().catch(() => null);
+  const list = Array.isArray(cat) ? cat : cat && Array.isArray(cat.products) ? cat.products : [];
+  const byId = new Map(list.filter(p => p && p.id && !String(p.id).startsWith("__")).map(p => [String(p.id), p]));
+
+  const items = [];
+  for (const it of (Array.isArray(body.items) ? body.items : []).slice(0, 40)) {
+    const p = byId.get(txt(it && it.pid, 80)), q = num(it && it.q, 1, 200);
+    if (!p || !q) continue;
+    const sabores = (Array.isArray(p.sabores) ? p.sabores : []).map(x => String((x && x.n) || "").trim()).filter(Boolean);
+    const pedido = txt(it.sabor, 40), sabor = sabores.find(x => x.toLowerCase() === pedido.toLowerCase()) || "";
+    const lista = Number(p.precio) || 0, cliente = num(it.precio, 0, 1e6);
+    const precio = cliente && cliente <= lista && cliente >= lista * 0.3 ? cliente : lista;
+    items.push({ pid: String(p.id), producto: txt(p.nombre, 80), sabor, q: Math.round(q), precio, lista });
+  }
+  if (!items.length) return json({ error: "Pedido vacío" }, 400);
+
+  const data = (await store.get(PED_KEY, { type: "json" })) || { list: [] };
+  const firma = JSON.stringify(items.map(i => [i.pid, i.sabor, i.q]));
+  const dup = data.list.find(p => p.firma === firma && now - p.creado < 15 * 60e3);
+  if (dup) return json({ ok: true, id: dup.id });
+  if (data.list.length >= MAX_PEND) return json({ error: "Demasiados pedidos pendientes" }, 429);
+  const id = now.toString(36) + Math.random().toString(36).slice(2, 6);
+  data.list.push({ id, creado: now, fecha: hoyMerida(), entrega: body.entrega === "delivery" ? "delivery" : "pickup", items, firma,
+    total: items.reduce((a, i) => a + i.q * i.precio, 0) });
+  await store.setJSON(PED_KEY, data);
+  return json({ ok: true, id });
+}
 
 // Normaliza un movimiento; devuelve null si no es válido.
 function cleanMov(m) {
@@ -88,15 +131,34 @@ function cleanMov(m) {
 
 export default async (req) => {
   try {
-    if (!(await authorized(req))) return json({ error: "No autorizado" }, 401);
     const store = getStore({ name: "catmarket-inventario", consistency: "strong" });
+    const body = req.method === "POST" ? await req.json().catch(() => null) : null;
+    if (body && body.op === "pedido") return await nuevoPedido(req, body, store);
+
+    if (!(await authorized(req))) return json({ error: "No autorizado" }, 401);
     const data = (await store.get(KEY, { type: "json" })) || { movs: [], updated: 0 };
+    const ped = (await store.get(PED_KEY, { type: "json" })) || { list: [] };
+    const out = () => json({ ...data, pedidos: ped.list });
 
-    if (req.method === "GET") return json(data);
+    if (req.method === "GET") return out();
     if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
-
-    const body = await req.json().catch(() => null);
     if (!body) return json({ error: "Solicitud vacía" }, 400);
+
+    if (body.op === "pedidoOk" || body.op === "pedidoNo") {
+      const i = ped.list.findIndex(p => p.id === txt(body.id, 40));
+      if (i < 0) return json({ error: "Ese pedido ya no está pendiente" }, 404);
+      if (body.op === "pedidoOk") {
+        const nuevos = (Array.isArray(body.movs) ? body.movs : []).slice(0, 60).map(cleanMov);
+        if (!nuevos.length || nuevos.some(m => !m || m.tipo !== "venta")) return json({ error: "Datos incompletos" }, 400);
+        if (data.movs.length + nuevos.length > MAX_MOVS) return json({ error: "Historial lleno: descarga el respaldo y limpia" }, 400);
+        data.movs.push(...nuevos);
+        data.updated = Date.now();
+        await store.setJSON(KEY, data);
+      }
+      ped.list.splice(i, 1);
+      await store.setJSON(PED_KEY, ped);
+      return out();
+    }
 
     if (body.op === "add") {
       const mov = cleanMov(body.mov);
@@ -122,7 +184,7 @@ export default async (req) => {
 
     data.updated = Date.now();
     await store.setJSON(KEY, data);
-    return json(data);
+    return out();
   } catch (e) {
     return json({ error: "Error del servidor" }, 500);
   }
