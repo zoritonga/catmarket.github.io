@@ -395,6 +395,10 @@ button.inv-kpi:hover{border-color:var(--line-2)}
   const flvRow = (s, val, min, nota = "") => `<div class="fr"><span>${h(s)}${nota ? ` <small>${nota}</small>` : ""}</span><div class="inv-step sm"><button type="button" data-st="-1" aria-label="Restar uno de ${h(s)}">−</button><input type="number" inputmode="numeric" min="${min}" step="1" value="${val}" data-flv="${h(s)}" aria-label="${h(s)}"><button type="button" data-st="1" aria-label="Sumar uno de ${h(s)}">+</button></div></div>`;
   const cur = () => calc()[$i("#iProd") ? $i("#iProd").value : ""] || { stock: 0, prom: 0, cerradas: 0, nSueltas: 0, sabores: {}, sueltas: {}, porCaja: 10 };
   const saboresDe = pid => { const p = prodById(pid); return p ? p.sabores.map(s => s.n).filter(Boolean) : []; };
+  const saborOpts = (pid, r, txt) => {
+    const todos = [...new Set([...saboresDe(pid), ...Object.keys(r.sabores)])].sort((a, b) => (a === SURT) - (b === SURT) || a.localeCompare(b));
+    return todos.map(s => { const q = r.sabores[s]; return `<option value="${h(s)}">${h(s)} — ${q ? txt(q) : "sin contar (sale de " + SURT + ")"}</option>`; }).join("");
+  };
   const val = id => { const el = $i(id); return el ? el.value : ""; };
   const num = id => Number(val(id)) || 0;
 
@@ -407,7 +411,7 @@ button.inv-kpi:hover{border-color:var(--line-2)}
     const nota = `<label class="w2">Nota (opcional)<input id="iNota" maxlength="160" placeholder="Cliente, promoción, proveedor…" value="${h(keep.nota || "")}"></label>`;
     let html = prodSel;
     if (mode === "venta") {
-      const opts = Object.entries(r.sabores).map(([s, q]) => `<option value="${h(s)}">${h(s)} — ${q.s} sueltas${q.c ? " + " + q.c + " en cajas" : ""}</option>`).join("");
+      const opts = saborOpts(pid, r, q => `${q.s} sueltas${q.c ? " + " + q.c + " en cajas" : ""}`);
       html += `<div class="lbl">¿Qué vendiste?<div class="inv-seg" role="group" aria-label="Qué vendiste"><button type="button" data-vm="pieza" aria-pressed="${vmode === "pieza"}">Piezas</button><button type="button" data-vm="caja" aria-pressed="${vmode === "caja"}">Caja completa</button></div></div>`;
       if (vmode === "pieza") html += `<label>Sabor<select id="iSabor"><option value="">Sin especificar</option>${opts}</select></label>` + step("iPiezas", keep.piezas || 1, 1, "Piezas");
       else html += step("iCajasV", keep.cajas || 1, 1, `Cajas (tienes ${r.cerradas} cerradas)`);
@@ -424,7 +428,7 @@ button.inv-kpi:hover{border-color:var(--line-2)}
       html += `<label>Costo por pieza ($)<input id="iCosto" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Ej. 280" value="${keep.costo ?? (r.prom ? Math.round(r.prom * 100) / 100 : "")}"></label>`;
       html += `<div class="lbl full">¿Qué sabores trae cada caja? <small style="font-weight:600;color:var(--dim)">(si no lo sabes, déjalo en 0 y queda como “${SURT}”)</small><div class="inv-flv" id="iComp">${sab.length ? sab.map(s => flvRow(s, (keep.comp || {})[s] || 0, 0)).join("") : `<div class="fr"><small>Este producto no tiene sabores en el catálogo: la caja queda como “${SURT}”.</small></div>`}<div class="tot" id="iCompTot"></div></div></div>`;
     } else if (mode === "salida") {
-      const opts = Object.entries(r.sabores).map(([s, q]) => `<option value="${h(s)}">${h(s)} — ${q.s + q.c} en stock</option>`).join("");
+      const opts = saborOpts(pid, r, q => `${q.s + q.c} en stock`);
       html += `<label>Sabor<select id="iSabor"><option value="">Sin especificar</option>${opts}</select></label>` + step("iPiezas", 1, 1, "Piezas");
       html += `<label>Motivo<select id="iMotivo"><option>Uso propio</option><option>Regalo / cortesía</option><option>Dañado / defectuoso</option><option>Otro</option></select></label>`;
     } else {
@@ -466,9 +470,11 @@ button.inv-kpi:hover{border-color:var(--line-2)}
     const r = cur(), sabor = val("#iSabor");
     if (mode === "venta" && vmode === "caja") { const n = Math.round(num("#iCajasV")); return { ok: n >= 1 && n <= r.cerradas, piezas: n * r.porCaja, falta: n > r.cerradas, abre: 0, r }; }
     const n = Math.round(num("#iPiezas"));
-    const disp = sabor ? (r.sabores[sabor] ? r.sabores[sabor].s + r.sabores[sabor].c : 0) : r.stock;
-    const suel = sabor ? (r.sabores[sabor] ? r.sabores[sabor].s : 0) : r.nSueltas;
-    return { ok: n >= 1 && n <= disp, piezas: n, falta: n > disp, disp, abre: n > suel, r };
+    const cuenta = k => (r.sabores[k] ? r.sabores[k].s + r.sabores[k].c : 0);
+    const disp = sabor ? cuenta(sabor) + (sabor === SURT ? 0 : cuenta(SURT)) : r.stock;
+    const sueltas = k => (r.sabores[k] ? r.sabores[k].s : 0);
+    const suel = sabor ? sueltas(sabor) + (sabor === SURT ? 0 : sueltas(SURT)) : r.nSueltas;
+    return { ok: n >= 1 && n <= disp, piezas: n, falta: n > disp, disp, abre: n > suel && r.cerradas > 0, r };
   }
 
   function summary() {
@@ -532,7 +538,7 @@ button.inv-kpi:hover{border-color:var(--line-2)}
       return guardar({ ...base, fecha: today(), dCajas, dSueltas, costo: Math.round(c * 100) / 100, porCaja: r.porCaja }, "Stock actualizado");
     }
     const pl = plan();
-    if (pl.falta || !pl.ok) { err.textContent = mode === "venta" && vmode === "caja" ? `Solo tienes ${cj(r.cerradas)} cerradas.` : `Solo hay ${pz(pl.disp || 0)} de ese sabor. Registra la caja en “Entró caja” o corrige en “Ajustar stock”.`; return; }
+    if (pl.falta || !pl.ok) { err.textContent = mode === "venta" && vmode === "caja" ? `Solo tienes ${cj(r.cerradas)} cerradas.` : `Solo hay ${pz(pl.disp || 0)} de ese sabor (contando ${SURT}). Registra la caja en “Entró caja” o corrige en “Ajustar stock”.`; return; }
     const sabor = val("#iSabor"), costo = Math.round(r.prom * 100) / 100;
     if (mode === "salida") return guardar({ ...base, sabor, piezas: pl.piezas, costo, motivo: val("#iMotivo") }, "Salida guardada");
     const pr = val("#iPrecio");
