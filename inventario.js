@@ -193,8 +193,8 @@ button.inv-kpi:hover{border-color:var(--line-2)}
       </div>
       <div class="inv-err" id="iErr" role="alert"></div>
     </form>
-    <div id="invPedWrap" class="hidden">
-      <h3 class="inv-h3">🛒 Pedidos de la web <small>llegan solos cuando alguien envía su carrito por WhatsApp · no cuentan en el stock hasta que los confirmes</small></h3>
+    <div id="invPedWrap">
+      <h3 class="inv-h3">🛒 Pedidos de la web <span id="invPedN"></span> <small>llegan solos cuando alguien envía su carrito por WhatsApp · no cuentan en el stock hasta que los confirmes</small></h3>
       <div class="inv-ped" id="invPed"></div>
     </div>
     <h3 class="inv-h3">Stock por producto <small>cajas cerradas y piezas sueltas, por sabor · aviso cuando quedan ${LOW} o menos</small></h3>
@@ -387,9 +387,10 @@ button.inv-kpi:hover{border-color:var(--line-2)}
     return "hay " + c(sabor) + (c(SURT) ? ` (+${c(SURT)} ${SURT.toLowerCase()})` : "");
   }
   function renderPedidos(by) {
-    const w = $i("#invPedWrap"), box = $i("#invPed");
+    const box = $i("#invPed");
+    $i("#invPedN").textContent = pedidos.length ? "(" + pedidos.length + ")" : "";
     if (box.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return; // no borrar lo que estás escribiendo
-    w.classList.toggle("hidden", !pedidos.length);
+    if (!pedidos.length) { box.innerHTML = '<div class="inv-empty">No hay pedidos por confirmar. Cada vez que alguien toque “Enviar pedido por WhatsApp” en la página, su pedido aparece aquí solo (el panel revisa cada minuto).</div>'; return; }
     box.innerHTML = pedidos.slice().sort((a, b) => a.creado - b.creado).map(pd => {
       const d = new Date(pd.creado), cuando = d.toLocaleDateString("es-MX", { day: "numeric", month: "short" }) + " · " + d.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
       const filas = pd.items.map((it, i) => {
