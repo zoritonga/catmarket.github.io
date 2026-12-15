@@ -264,9 +264,11 @@ button.inv-kpi:hover{border-color:var(--line-2)}
       else if (m.tipo === "ajuste") {
         const ds = m.dSueltas && Object.keys(m.dSueltas).length ? m.dSueltas : (m.piezas && !m.dCajas ? { [m.sabor || SURT]: m.piezas } : {});
         const pc = m.porCaja || r.porCaja;
-        if (m.dCajas > 0) { for (let k = 0; k < m.dCajas; k++) r.cajas.push({ id: m.id + "#" + k, comp: { [SURT]: pc } }); r.entr += m.dCajas * pc; r.costoTot += m.dCajas * pc * m.costo; }
+        if (m.dCajas > 0) for (let k = 0; k < m.dCajas; k++) r.cajas.push({ id: m.id + "#" + k, comp: { [SURT]: pc } });
         if (m.dCajas < 0) r.cajas.splice(0, -m.dCajas);
-        for (const [s, d] of Object.entries(ds)) { add(r.sueltas, s, d); if (d > 0) { r.entr += d; r.costoTot += d * m.costo; } }
+        for (const [s, d] of Object.entries(ds)) add(r.sueltas, s, d);
+        const neto = (m.dCajas || 0) * pc + Object.values(ds).reduce((a, d) => a + d, 0); // pasar piezas de un sabor a otro no es compra
+        if (neto > 0) { r.entr += neto; r.costoTot += neto * m.costo; }
       }
     }
     for (const p of prods()) { const r = P(p.id, p.nombre); r.nombre = p.nombre; r.lista = p.precio; }
@@ -436,7 +438,7 @@ button.inv-kpi:hover{border-color:var(--line-2)}
       if (!sab.includes(SURT)) sab.push(SURT);
       html += step("iCajasR", r.cerradas, 0, "Cajas cerradas que tienes");
       html += `<label>Costo por pieza ($) <small style="font-weight:600;color:var(--dim)">para lo que agregues</small><input id="iCosto" type="number" inputmode="decimal" min="0" step="0.5" value="${r.prom ? Math.round(r.prom * 100) / 100 : ""}"></label>`;
-      html += `<div class="lbl full">Piezas sueltas que tienes, por sabor<div class="inv-flv" id="iSuel">${sab.map(s => flvRow(s, Math.max(0, r.sueltas[s] || 0), 0, `ahora ${Math.max(0, r.sueltas[s] || 0)}`)).join("")}</div></div>`;
+      html += `<div class="lbl full">Piezas sueltas que tienes, por sabor <small style="font-weight:600;color:var(--dim)">(pon el número real que cuentas; si una caja cerrada trae otros sabores, ábrela y corrige aquí)</small><div class="inv-flv" id="iSuel">${sab.map(s => flvRow(s, Math.max(0, r.sueltas[s] || 0), 0, `ahora ${Math.max(0, r.sueltas[s] || 0)}`)).join("")}</div></div>`;
     }
     if (mode !== "ajuste") html += fecha;
     html += nota;
@@ -487,7 +489,7 @@ button.inv-kpi:hover{border-color:var(--line-2)}
       el.innerHTML = `<p><b>${cj(n)}</b> = <b>${pz(n * pc)}</b> · invertiste <b>${money(n * pc * c)}</b>${c ? ` · ${money(c * pc)} por caja` : ""} · quedarán <b>${r.cerradas + n}</b> cajas cerradas</p>`;
     } else if (mode === "ajuste") {
       const cajas = Math.round(num("#iCajasR")), suel = leerMapa("#iSuel");
-      const cambios = [cajas !== r.cerradas ? `cajas ${r.cerradas} → <b>${cajas}</b>` : "", ...Object.entries(suel).filter(([s, q]) => q !== Math.max(0, r.sueltas[s] || 0)).map(([s, q]) => `${h(s)} ${Math.max(0, r.sueltas[s] || 0)} → <b>${q}</b>`)].filter(Boolean);
+      const cambios = [cajas !== r.cerradas ? `cajas ${r.cerradas} → <b>${cajas}</b>` : "", ...Object.entries(suel).filter(([s, q]) => q !== (r.sueltas[s] || 0)).map(([s, q]) => `${h(s)} ${Math.max(0, r.sueltas[s] || 0)} → <b>${q}</b>`)].filter(Boolean);
       el.innerHTML = `<p>${cambios.length ? "Cambios: " + cambios.join(" · ") : "Sin cambios todavía"}</p>`;
     } else {
       const pl = plan(), pr = num("#iPrecio");
@@ -530,7 +532,7 @@ button.inv-kpi:hover{border-color:var(--line-2)}
     }
     if (mode === "ajuste") {
       const cajas = Math.round(num("#iCajasR")), suel = leerMapa("#iSuel"), dSueltas = {};
-      for (const [s, q] of Object.entries(suel)) { const d = q - Math.max(0, r.sueltas[s] || 0); if (d) dSueltas[s] = d; }
+      for (const [s, q] of Object.entries(suel)) { const d = q - (r.sueltas[s] || 0); if (d) dSueltas[s] = d; }
       const dCajas = cajas - r.cerradas;
       if (!dCajas && !Object.keys(dSueltas).length) { err.textContent = "No cambiaste nada."; return; }
       const agrega = dCajas > 0 || Object.values(dSueltas).some(d => d > 0), c = Number(val("#iCosto")) || r.prom || 0;
