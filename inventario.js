@@ -36,13 +36,17 @@ button.inv-kpi:hover{border-color:var(--line-2)}
 .inv-grid label,.inv-grid .lbl{display:grid;gap:6px;font-size:.76rem;font-weight:700;color:var(--muted);align-content:start}
 .inv-grid .w2{grid-column:span 2}
 .inv-grid .full{grid-column:1/-1}
+.inv-grid>*{min-width:0}
+.inv-flv .fr>span{min-width:0;overflow-wrap:break-word;line-height:1.25}
+.inv-flv .fr>span small{display:block;font-size:.72rem}
+.inv-flv .fr .inv-step{flex:none}
 .inv-grid input,.inv-grid select{width:100%;background:var(--surface);border:1px solid var(--line-2);border-radius:12px;padding:11px 12px;font-size:.95rem;font-weight:600;color:var(--text);min-height:44px}
 .inv-grid input:focus,.inv-grid select:focus{border-color:var(--amber);outline:none}
 .inv-step{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px}
 .inv-step input{text-align:center}
 .inv-step button{min-height:44px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);font:800 1.2rem var(--display);color:var(--text)}
 .inv-step button:hover{border-color:var(--amber);color:var(--amber)}
-.inv-step.sm{grid-template-columns:36px 64px 36px}
+.inv-step.sm{grid-template-columns:36px 56px 36px}
 .inv-step.sm button,.inv-step.sm input{min-height:36px;padding:4px}
 .inv-chk{display:flex!important;align-items:center;gap:10px!important;min-height:44px;padding:0 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--surface);color:var(--text)!important;font-size:.88rem!important;cursor:pointer;align-self:end}
 .inv-chk input{width:20px!important;height:20px;min-height:0!important;accent-color:var(--amber)}
@@ -51,6 +55,9 @@ button.inv-kpi:hover{border-color:var(--line-2)}
 .inv-flv .fr small{color:var(--dim);font-weight:600}
 .inv-flv .tot{font-size:.8rem;color:var(--muted);font-weight:600;padding-top:6px;border-top:1px solid var(--line)}
 .inv-flv .tot.bad{color:#FF8A9B}
+.inv-flv .add{padding-top:8px;border-top:1px solid var(--line)}
+.inv-flv .add input{flex:1;min-width:0;min-height:40px;background:var(--bg-2);border:1px solid var(--line-2);border-radius:10px;padding:8px 10px;color:var(--text);font-weight:600;font-size:.88rem}
+.inv-flv .add input:focus{border-color:var(--amber);outline:none}
 .inv-sum{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .inv-sum p{font-size:.88rem;color:var(--muted)}
 .inv-sum p b{color:var(--text);font-variant-numeric:tabular-nums}
@@ -189,7 +196,7 @@ button.inv-kpi:hover{border-color:var(--line-2)}
   else document.querySelector("main").insertAdjacentHTML("afterbegin", HTML);
 
   /* ---------------- utilidades ---------------- */
-  let movs = [], loaded = false, mode = "venta", vmode = "pieza", mes = "";
+  let movs = [], loaded = false, mode = "venta", vmode = "pieza", cmode = "caja", mes = "";
   const $i = s => document.querySelector(s);
   const h = v => (typeof esc === "function" ? esc(v) : String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"));
   const money = n => (n < 0 ? "−$" : "$") + Math.abs(Math.round(n)).toLocaleString("es-MX");
@@ -250,11 +257,17 @@ button.inv-kpi:hover{border-color:var(--line-2)}
       const r = P(m.pid, m.producto);
       if (m.tipo === "compra") {
         const pc = m.porCaja || 10, nb = m.cajas || 0;
-        r.porCaja = pc;
-        const comp = mezcla(m.comp, pc, m.sabor);
-        for (let k = 0; k < nb; k++) r.cajas.push({ id: m.id + "#" + k, comp: { ...comp } });
-        const suelt = m.piezas - nb * pc;
-        if (suelt > 0) add(r.sueltas, m.sabor || SURT, suelt);
+        if (nb) r.porCaja = pc;
+        if (m.sab && Object.keys(m.sab).length) { // piezas por sabor (total): se reparten parejo entre las cajas, lo que sobra queda suelto
+          const cajas = Array.from({ length: nb }, () => ({})), cap = nb * pc; let i = 0;
+          for (const [s, q] of Object.entries(m.sab)) for (let k = 0; k < q; k++, i++) { if (i < cap) { const b = cajas[i % nb]; b[s] = (b[s] || 0) + 1; } else add(r.sueltas, s, 1); }
+          cajas.forEach((b, k) => { const f = pc - Object.values(b).reduce((a, q) => a + q, 0); if (f > 0) b[SURT] = (b[SURT] || 0) + f; r.cajas.push({ id: m.id + "#" + k, comp: b }); });
+        } else {
+          const comp = mezcla(m.comp, pc, m.sabor);
+          for (let k = 0; k < nb; k++) r.cajas.push({ id: m.id + "#" + k, comp: { ...comp } });
+          const suelt = m.piezas - nb * pc;
+          if (suelt > 0) add(r.sueltas, m.sabor || SURT, suelt);
+        }
         r.entr += m.piezas; r.costoTot += m.piezas * m.costo;
       } else if (m.tipo === "abrir") abrir(r, 0);
       else if (m.tipo === "venta") {
@@ -378,7 +391,8 @@ button.inv-kpi:hover{border-color:var(--line-2)}
       const dif = m.precio - m.lista;
       mon = `<span class="${debe(m) ? "due" : ""}">${money(totalVenta(m) + (m.envio || 0))}</span><small>${m.envio ? "envío " + money(m.envio) + " · " : ""}${unidades(m) > 1 ? money(m.precio) + (m.modo === "caja" ? " c/caja · " : " c/u · ") : ""}${dif ? `<span class="${dif < 0 ? "down" : "up"}">${dif < 0 ? "−" : "+"}${money(Math.abs(dif))} vs tienda</span>` : "precio de tienda"}</small>`;
     } else if (m.tipo === "compra") {
-      det = m.cajas ? cj(m.cajas) + " de " + m.porCaja + (m.comp && Object.keys(m.comp).length ? ` <small>· cada una: ${h(listaTxt(m.comp))}</small>` : "") : pz(m.piezas);
+      const sabTxt = m.sab && Object.keys(m.sab).length ? ` <small>· ${h(listaTxt(m.sab))}</small>` : m.comp && Object.keys(m.comp).length ? ` <small>· cada una: ${h(listaTxt(m.comp))}</small>` : "";
+      det = (m.cajas ? cj(m.cajas) + " de " + m.porCaja : pz(m.piezas) + " sueltas") + sabTxt;
       mon = `${money(m.piezas * m.costo)}<small>${money(m.costo)} c/u</small>`;
     } else if (m.tipo === "abrir") { det = "1 caja abierta → piezas sueltas"; mon = ""; }
     else if (m.tipo === "ajuste") {
@@ -397,6 +411,7 @@ button.inv-kpi:hover{border-color:var(--line-2)}
   const flvRow = (s, val, min, nota = "") => `<div class="fr"><span>${h(s)}${nota ? ` <small>${nota}</small>` : ""}</span><div class="inv-step sm"><button type="button" data-st="-1" aria-label="Restar uno de ${h(s)}">−</button><input type="number" inputmode="numeric" min="${min}" step="1" value="${val}" data-flv="${h(s)}" aria-label="${h(s)}"><button type="button" data-st="1" aria-label="Sumar uno de ${h(s)}">+</button></div></div>`;
   const cur = () => calc()[$i("#iProd") ? $i("#iProd").value : ""] || { stock: 0, prom: 0, cerradas: 0, nSueltas: 0, sabores: {}, sueltas: {}, porCaja: 10 };
   const saboresDe = pid => { const p = prodById(pid); return p ? p.sabores.map(s => s.n).filter(Boolean) : []; };
+  const addRow = () => `<div class="fr add"><input id="iNewFlv" maxlength="30" placeholder="Sabor nuevo" aria-label="Sabor nuevo (también se agrega a la tienda)" title="También se agrega a la tienda"><button type="button" class="btn btn-sm" data-addflv>+ Agregar</button></div>`;
   const saborOpts = (pid, r, txt) => {
     const todos = [...new Set([...saboresDe(pid), ...Object.keys(r.sabores)])].sort((a, b) => (a === SURT) - (b === SURT) || a.localeCompare(b));
     return todos.map(s => { const q = r.sabores[s]; return `<option value="${h(s)}">${h(s)} — ${q ? txt(q) : "sin contar (sale de " + SURT + ")"}</option>`; }).join("");
@@ -425,10 +440,13 @@ button.inv-kpi:hover{border-color:var(--line-2)}
       html += `<label id="lCliente" class="${keep.credOn ? "" : "hidden"}">¿Quién debe?<input id="iCliente" maxlength="60" placeholder="Nombre del cliente" value="${h(keep.cliente || "")}"></label>`;
     } else if (mode === "compra") {
       const sab = saboresDe(pid);
-      html += step("iCajas", keep.cajas || 1, 1, "Cajas que entraron");
-      html += `<label>Piezas por caja<input id="iPorCaja" type="number" inputmode="numeric" min="1" step="1" value="${keep.porCaja || r.porCaja || 10}"></label>`;
-      html += `<label>Costo por pieza ($)<input id="iCosto" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Ej. 280" value="${keep.costo ?? (r.prom ? Math.round(r.prom * 100) / 100 : "")}"></label>`;
-      html += `<div class="lbl full">¿Qué sabores trae cada caja? <small style="font-weight:600;color:var(--dim)">(si no lo sabes, déjalo en 0 y queda como “${SURT}”)</small><div class="inv-flv" id="iComp">${sab.length ? sab.map(s => flvRow(s, (keep.comp || {})[s] || 0, 0)).join("") : `<div class="fr"><small>Este producto no tiene sabores en el catálogo: la caja queda como “${SURT}”.</small></div>`}<div class="tot" id="iCompTot"></div></div></div>`;
+      html += `<div class="lbl">¿Qué entró?<div class="inv-seg" role="group" aria-label="Qué entró"><button type="button" data-cm="caja" aria-pressed="${cmode === "caja"}">Cajas cerradas</button><button type="button" data-cm="suelta" aria-pressed="${cmode === "suelta"}">Piezas sueltas</button></div></div>`;
+      if (cmode === "caja") {
+        html += step("iCajas", keep.cajas || 1, 1, "Cajas que entraron");
+        html += `<label>Piezas por caja<input id="iPorCaja" type="number" inputmode="numeric" min="1" step="1" value="${keep.porCaja || r.porCaja || 10}"></label>`;
+      }
+      html += `<label>Costo por pieza ($)<input id="iCosto" type="number" inputmode="decimal" min="0" step="0.5" placeholder="Ej. 280" value="${keep.costo || (r.prom ? Math.round(r.prom * 100) / 100 : "")}"></label>`;
+      html += `<div class="lbl full">${cmode === "caja" ? `¿Cuántas piezas de cada sabor entraron? <small style="font-weight:600;color:var(--dim)">(sumando todas las cajas; lo que no pongas queda como “${SURT}”)</small>` : "¿Cuántas piezas sueltas de cada sabor entraron?"}<div class="inv-flv" id="iComp">${sab.map(s => flvRow(s, (keep.comp || {})[s] || 0, 0)).join("")}${addRow()}<div class="tot" id="iCompTot"></div></div></div>`;
     } else if (mode === "salida") {
       const opts = saborOpts(pid, r, q => `${q.s + q.c} en stock`);
       html += `<label>Sabor<select id="iSabor"><option value="">Sin especificar</option>${opts}</select></label>` + step("iPiezas", 1, 1, "Piezas");
@@ -436,9 +454,9 @@ button.inv-kpi:hover{border-color:var(--line-2)}
     } else {
       const sab = [...new Set([...saboresDe(pid), ...Object.keys(r.sueltas)])].sort((a, b) => (a === SURT) - (b === SURT) || a.localeCompare(b));
       if (!sab.includes(SURT)) sab.push(SURT);
-      html += step("iCajasR", r.cerradas, 0, "Cajas cerradas que tienes");
+      html += step("iCajasR", keep.cajasR !== undefined && keep.cajasR !== "" ? keep.cajasR : r.cerradas, 0, "Cajas cerradas que tienes");
       html += `<label>Costo por pieza ($) <small style="font-weight:600;color:var(--dim)">para lo que agregues</small><input id="iCosto" type="number" inputmode="decimal" min="0" step="0.5" value="${r.prom ? Math.round(r.prom * 100) / 100 : ""}"></label>`;
-      html += `<div class="lbl full">Piezas sueltas que tienes, por sabor <small style="font-weight:600;color:var(--dim)">(pon el número real que cuentas; si una caja cerrada trae otros sabores, ábrela y corrige aquí)</small><div class="inv-flv" id="iSuel">${sab.map(s => flvRow(s, Math.max(0, r.sueltas[s] || 0), 0, `ahora ${Math.max(0, r.sueltas[s] || 0)}`)).join("")}</div></div>`;
+      html += `<div class="lbl full">Piezas sueltas que tienes, por sabor <small style="font-weight:600;color:var(--dim)">(pon el número real que cuentas; si una caja cerrada trae otros sabores, ábrela y corrige aquí)</small><div class="inv-flv" id="iSuel">${sab.map(s => flvRow(s, keep.suel && s in keep.suel ? keep.suel[s] : Math.max(0, r.sueltas[s] || 0), 0, `ahora ${Math.max(0, r.sueltas[s] || 0)}`)).join("")}${addRow()}</div></div>`;
     }
     if (mode !== "ajuste") html += fecha;
     html += nota;
@@ -457,7 +475,7 @@ button.inv-kpi:hover{border-color:var(--line-2)}
   function open(m, pid) {
     if (!loaded) { toast("El inventario aún no carga.", true); return; }
     f.classList.remove("hidden");
-    mode = m; vmode = "pieza";
+    mode = m; vmode = "pieza"; cmode = "caja";
     f.querySelectorAll("[data-inv-tab]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.invTab === m)));
     $i("#iSave").textContent = { venta: "Guardar venta", compra: "Guardar entrada", salida: "Guardar salida", ajuste: "Guardar stock" }[m];
     $i("#iErr").textContent = "";
@@ -483,10 +501,15 @@ button.inv-kpi:hover{border-color:var(--line-2)}
     const el = $i("#iSum"); if (!el) return;
     const r = cur();
     if (mode === "compra") {
-      const n = Math.round(num("#iCajas")), pc = Math.round(num("#iPorCaja")) || 10, c = num("#iCosto"), comp = leerMapa("#iComp"), suma = Object.values(comp).reduce((a, q) => a + q, 0);
-      const tot = $i("#iCompTot");
-      if (tot) { tot.textContent = suma > pc ? `Pusiste ${suma} piezas y la caja es de ${pc}: quita ${suma - pc}.` : suma ? `Repartidas ${suma} de ${pc}${suma < pc ? ` · las ${pc - suma} restantes quedan como “${SURT}”` : " ✓"}` : `Toda la caja queda como “${SURT}”`; tot.classList.toggle("bad", suma > pc); }
-      el.innerHTML = `<p><b>${cj(n)}</b> = <b>${pz(n * pc)}</b> · invertiste <b>${money(n * pc * c)}</b>${c ? ` · ${money(c * pc)} por caja` : ""} · quedarán <b>${r.cerradas + n}</b> cajas cerradas</p>`;
+      const c = num("#iCosto"), comp = leerMapa("#iComp"), suma = Object.values(comp).reduce((a, q) => a + q, 0), tot = $i("#iCompTot");
+      if (cmode === "caja") {
+        const n = Math.round(num("#iCajas")), pc = Math.round(num("#iPorCaja")) || 10, cap = n * pc;
+        if (tot) { tot.textContent = suma > cap ? `Pusiste ${suma} piezas y ${cj(n)} traen ${cap}: quita ${suma - cap}.` : suma ? `Repartidas ${suma} de ${cap}${suma < cap ? ` · las ${cap - suma} restantes quedan como “${SURT}”` : " ✓"}` : `Todo queda como “${SURT}”`; tot.classList.toggle("bad", suma > cap); }
+        el.innerHTML = `<p><b>${cj(n)}</b> = <b>${pz(cap)}</b> · invertiste <b>${money(cap * c)}</b>${c ? ` · ${money(c * pc)} por caja` : ""} · quedarán <b>${r.cerradas + n}</b> cajas cerradas</p>`;
+      } else {
+        if (tot) { tot.textContent = suma ? `Total: ${pz(suma)}` : "Pon cuántas entraron de cada sabor"; tot.classList.remove("bad"); }
+        el.innerHTML = `<p><b>${pz(suma)}</b> sueltas · invertiste <b>${money(suma * c)}</b> · quedarán <b>${r.nSueltas + suma}</b> sueltas</p>`;
+      }
     } else if (mode === "ajuste") {
       const cajas = Math.round(num("#iCajasR")), suel = leerMapa("#iSuel");
       const cambios = [cajas !== r.cerradas ? `cajas ${r.cerradas} → <b>${cajas}</b>` : "", ...Object.entries(suel).filter(([s, q]) => q !== (r.sueltas[s] || 0)).map(([s, q]) => `${h(s)} ${Math.max(0, r.sueltas[s] || 0)} → <b>${q}</b>`)].filter(Boolean);
@@ -524,11 +547,16 @@ button.inv-kpi:hover{border-color:var(--line-2)}
     if (!p) { err.textContent = "Elige un producto."; return; }
     const base = { tipo: mode, pid, producto: p.nombre, fecha: val("#iFecha") || today(), nota: val("#iNota").trim() };
     if (mode === "compra") {
-      const n = Math.round(num("#iCajas")), pc = Math.round(num("#iPorCaja")) || 10, c = val("#iCosto"), comp = leerMapa("#iComp");
-      if (n < 1) { err.textContent = "Pon cuántas cajas entraron."; return; }
+      const c = val("#iCosto"), sab = Object.fromEntries(Object.entries(leerMapa("#iComp")).filter(([, q]) => q > 0)), suma = Object.values(sab).reduce((a, q) => a + q, 0);
       if (c === "" || Number(c) < 0) { err.textContent = "Pon el costo por pieza (lo que te costó cada vape)."; $i("#iCosto").focus(); return; }
-      if (Object.values(comp).reduce((a, q) => a + q, 0) > pc) { err.textContent = "Los sabores suman más piezas de las que trae la caja."; return; }
-      return guardar({ ...base, piezas: n * pc, cajas: n, porCaja: pc, costo: Number(c), comp }, "Entrada guardada");
+      if (cmode === "suelta") {
+        if (!suma) { err.textContent = "Pon cuántas piezas de cada sabor entraron."; return; }
+        return guardar({ ...base, piezas: suma, cajas: 0, porCaja: r.porCaja || 10, costo: Number(c), sab }, "Entrada guardada");
+      }
+      const n = Math.round(num("#iCajas")), pc = Math.round(num("#iPorCaja")) || 10;
+      if (n < 1) { err.textContent = "Pon cuántas cajas entraron."; return; }
+      if (suma > n * pc) { err.textContent = `Los sabores suman ${suma} piezas y ${cj(n)} traen ${n * pc}.`; return; }
+      return guardar({ ...base, piezas: n * pc, cajas: n, porCaja: pc, costo: Number(c), sab }, "Entrada guardada");
     }
     if (mode === "ajuste") {
       const cajas = Math.round(num("#iCajasR")), suel = leerMapa("#iSuel"), dSueltas = {};
@@ -550,6 +578,21 @@ button.inv-kpi:hover{border-color:var(--line-2)}
     if ($i("#iEnvioOn").checked) { const ev = Number(val("#iEnvio")); if (!(ev > 0)) { err.textContent = "Pon cuánto se cobró de envío."; $i("#iEnvio").focus(); return; } mov.envio = ev; }
     if ($i("#iCredOn").checked) { const cl = val("#iCliente").trim(); if (!cl) { err.textContent = "Pon quién debe."; $i("#iCliente").focus(); return; } mov.credito = true; mov.cliente = cl; }
     guardar(mov, mov.credito ? "Venta fiada guardada" : "Venta guardada");
+  }
+
+  function agregarSabor() {
+    const inp = $i("#iNewFlv"), p = prodById(val("#iProd")), n = inp ? inp.value.trim().replace(/\s+/g, " ").slice(0, 30) : "";
+    if (!p || !n) { if (inp) inp.focus(); return; }
+    const ya = p.sabores.find(x => x.n.toLowerCase() === n.toLowerCase());
+    const keep = { pid: p.id, fecha: val("#iFecha"), nota: val("#iNota"), cajas: val("#iCajas"), porCaja: val("#iPorCaja"), costo: val("#iCosto"), comp: $i("#iComp") ? leerMapa("#iComp") : {}, suel: $i("#iSuel") ? leerMapa("#iSuel") : undefined, cajasR: val("#iCajasR") };
+    if (!ya) {
+      p.sabores.push({ n, d: true });
+      if (typeof window.render === "function") window.render();
+      if (typeof saveSoon === "function") saveSoon();
+      toast(`${n} agregado a ${p.nombre} · también aparece en la tienda`);
+    } else toast(`${ya.n} ya existe en ${p.nombre}`);
+    fields(keep);
+    const el = f.querySelector(`[data-flv="${CSS.escape(ya ? ya.n : n)}"]`); if (el) { el.focus(); el.select(); }
   }
 
   async function abrirCaja(pid) {
@@ -601,6 +644,9 @@ button.inv-kpi:hover{border-color:var(--line-2)}
   f.addEventListener("click", e => {
     const st = e.target.closest("[data-st]");
     if (st) { const inp = st.parentElement.querySelector("input"); inp.value = Math.max(Number(inp.min) || 0, (Number(inp.value) || 0) + Number(st.dataset.st)); inp.dispatchEvent(new Event("input", { bubbles: true })); return; }
+    if (e.target.closest("[data-addflv]")) { agregarSabor(); return; }
+    const cm = e.target.closest("[data-cm]");
+    if (cm && cm.dataset.cm !== cmode) { cmode = cm.dataset.cm; fields({ pid: val("#iProd"), fecha: val("#iFecha"), nota: val("#iNota"), costo: val("#iCosto"), comp: leerMapa("#iComp") }); return; }
     const vm = e.target.closest("[data-vm]");
     if (vm && vm.dataset.vm !== vmode) { vmode = vm.dataset.vm; fields({ pid: val("#iProd"), fecha: val("#iFecha"), nota: val("#iNota"), envioOn: $i("#iEnvioOn").checked, envio: val("#iEnvio"), credOn: $i("#iCredOn").checked, cliente: val("#iCliente") }); }
   });
@@ -611,6 +657,7 @@ button.inv-kpi:hover{border-color:var(--line-2)}
     summary();
   });
   f.addEventListener("input", summary);
+  f.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.id === "iNewFlv") { e.preventDefault(); agregarSabor(); } });
   f.addEventListener("submit", submit);
   $i("#iCancel").addEventListener("click", () => f.classList.add("hidden"));
   $i("#invMes").addEventListener("change", e => { mes = e.target.value; render(); });
