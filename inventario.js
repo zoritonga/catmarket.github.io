@@ -105,6 +105,24 @@ button.inv-kpi:hover{border-color:var(--line-2)}
 .ic-pvf input{flex:1;min-width:0;background:var(--surface);border:1px solid var(--amber);border-radius:10px;padding:8px 10px;font:800 1.05rem var(--display);color:var(--text)}
 .ic .inv-acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}
 .ic .inv-acts .btn{min-height:42px;padding-inline:8px;white-space:nowrap}
+/* pedidos de la web */
+.inv-ped{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}
+.ipd{display:grid;gap:10px;padding:14px;border-radius:18px;background:rgba(120,160,255,.06);border:1px solid rgba(120,160,255,.3)}
+.ipd .ipd-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ipd .ipd-h b{font:800 1rem var(--display)}
+.ipd .ipd-h small{color:var(--dim);font-size:.76rem}
+.ipd .amt{margin-left:auto;font:800 1.15rem var(--display);color:#9DB8FF;font-variant-numeric:tabular-nums}
+.ipd .tag{font-size:.7rem;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--surface-2);border:1px solid var(--line-2)}
+.ipd .pr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.ipd .pr>span{flex:1;min-width:0;font-size:.86rem;font-weight:600;overflow-wrap:break-word}
+.ipd .pr small{display:block;color:var(--dim);font-weight:600;font-size:.74rem}
+.ipd .pr small.bad{color:#FF8A9B}
+.ipd .pr label,.ipd .pf label{display:flex;align-items:center;gap:4px;font-size:.74rem;color:var(--muted);font-weight:700}
+.ipd input{width:84px;min-height:38px;background:var(--bg-2);border:1px solid var(--line-2);border-radius:10px;padding:6px 8px;color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+.ipd input:focus{border-color:var(--amber);outline:none}
+.ipd .pf{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ipd .acts{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px}
+.ipd .acts .btn{min-height:42px;padding-inline:8px;white-space:nowrap}
 /* por cobrar e historial */
 .inv-due{display:grid;gap:6px}
 .inv-due .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,194,122,.06);border:1px solid rgba(255,194,122,.25);font-size:.86rem}
@@ -175,6 +193,10 @@ button.inv-kpi:hover{border-color:var(--line-2)}
       </div>
       <div class="inv-err" id="iErr" role="alert"></div>
     </form>
+    <div id="invPedWrap" class="hidden">
+      <h3 class="inv-h3">🛒 Pedidos de la web <small>llegan solos cuando alguien envía su carrito por WhatsApp · no cuentan en el stock hasta que los confirmes</small></h3>
+      <div class="inv-ped" id="invPed"></div>
+    </div>
     <h3 class="inv-h3">Stock por producto <small>cajas cerradas y piezas sueltas, por sabor · aviso cuando quedan ${LOW} o menos</small></h3>
     <div class="inv-rows" id="invRows"></div>
     <div id="invDueWrap" class="hidden">
@@ -196,8 +218,9 @@ button.inv-kpi:hover{border-color:var(--line-2)}
   else document.querySelector("main").insertAdjacentHTML("afterbegin", HTML);
 
   /* ---------------- utilidades ---------------- */
-  let movs = [], loaded = false, mode = "venta", vmode = "pieza", cmode = "caja", mes = "";
+  let movs = [], pedidos = [], loaded = false, mode = "venta", vmode = "pieza", cmode = "caja", mes = "";
   const $i = s => document.querySelector(s);
+  const apply = d => { movs = Array.isArray(d.movs) ? d.movs : []; if (Array.isArray(d.pedidos)) pedidos = d.pedidos; };
   const h = v => (typeof esc === "function" ? esc(v) : String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"));
   const money = n => (n < 0 ? "−$" : "$") + Math.abs(Math.round(n)).toLocaleString("es-MX");
   const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
@@ -326,7 +349,8 @@ button.inv-kpi:hover{border-color:var(--line-2)}
     $i("#kDue").textContent = money(porCobrar);
     $i("#kDueS").textContent = deudas.length ? deudas.length + (deudas.length === 1 ? " venta a crédito" : " ventas a crédito") : "Nadie te debe";
     $i("#invState").textContent = !movs.length ? "Sin movimientos todavía · empieza con “Entró caja”"
-      : [out && out + " agotado" + (out > 1 ? "s" : ""), low && low + " con poco stock", deudas.length && money(porCobrar) + " por cobrar"].filter(Boolean).join(" · ") || "Todo en orden";
+      : [pedidos.length && pedidos.length + (pedidos.length === 1 ? " pedido web por confirmar" : " pedidos web por confirmar"), out && out + " agotado" + (out > 1 ? "s" : ""), low && low + " con poco stock", deudas.length && money(porCobrar) + " por cobrar"].filter(Boolean).join(" · ") || "Todo en orden";
+    renderPedidos(by);
 
     $i("#invRows").innerHTML = list.length ? list.map(card).join("") : '<div class="inv-empty">Agrega productos al catálogo para empezar a llevar su stock.</div>';
 
@@ -340,6 +364,70 @@ button.inv-kpi:hover{border-color:var(--line-2)}
     $i("#invMes").innerHTML = meses.map(m => `<option value="${m}" ${m === mes ? "selected" : ""}>${mesNom(m)}</option>`).join("");
     const log = movs.filter(delMes).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.creado - a.creado);
     $i("#invLog").innerHTML = log.length ? log.map(movRow).join("") : `<div class="inv-empty">Sin movimientos en ${mesNom(mes)}.</div>`;
+  }
+
+  function disponible(r, sabor) {
+    if (!r) return 0;
+    const c = k => (r.sabores[k] ? r.sabores[k].s + r.sabores[k].c : 0);
+    return sabor ? c(sabor) + (sabor === SURT ? 0 : c(SURT)) : r.stock;
+  }
+  function faltantes(pd, by) { // suma lo pedido por producto/sabor y lo compara con el stock
+    const pedido = {};
+    for (const it of pd.items) { const k = it.pid + "|" + it.sabor; pedido[k] = (pedido[k] || 0) + it.q; }
+    const tot = {};
+    for (const it of pd.items) tot[it.pid] = (tot[it.pid] || 0) + it.q;
+    const f = [];
+    for (const [k, q] of Object.entries(pedido)) { const [id, s] = k.split("|"); const hay = disponible(by[id], s); if (q > hay) f.push(`${(by[id] || {}).nombre || id}${s ? " " + s : ""}: piden ${q}, hay ${Math.max(0, hay)}`); }
+    for (const [id, q] of Object.entries(tot)) { const hay = by[id] ? by[id].stock : 0; if (q > hay && !f.some(x => x.startsWith((by[id] || {}).nombre || id))) f.push(`${(by[id] || {}).nombre || id}: piden ${q}, hay ${Math.max(0, hay)}`); }
+    return f;
+  }
+  function stockTxt(r, sabor) {
+    const c = k => (r && r.sabores[k] ? r.sabores[k].s + r.sabores[k].c : 0);
+    if (!sabor || sabor === SURT) return "hay " + (sabor ? c(SURT) : r ? r.stock : 0);
+    return "hay " + c(sabor) + (c(SURT) ? ` (+${c(SURT)} ${SURT.toLowerCase()})` : "");
+  }
+  function renderPedidos(by) {
+    const w = $i("#invPedWrap"), box = $i("#invPed");
+    if (box.contains(document.activeElement) && document.activeElement.tagName === "INPUT") return; // no borrar lo que estás escribiendo
+    w.classList.toggle("hidden", !pedidos.length);
+    box.innerHTML = pedidos.slice().sort((a, b) => a.creado - b.creado).map(pd => {
+      const d = new Date(pd.creado), cuando = d.toLocaleDateString("es-MX", { day: "numeric", month: "short" }) + " · " + d.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
+      const filas = pd.items.map((it, i) => {
+        const hay = disponible(by[it.pid], it.sabor), falta = it.q > hay;
+        return `<div class="pr"><span>${it.q} × ${h(it.producto)}<small class="${falta ? "bad" : ""}">${it.sabor ? h(it.sabor) + " · " : ""}${falta ? "⚠ solo hay " + Math.max(0, hay) : stockTxt(by[it.pid], it.sabor)}</small></span><label>$<input type="number" inputmode="decimal" min="0" step="1" value="${it.precio}" data-pp="${i}" aria-label="Precio por pieza de ${h(it.producto)}"></label></div>`;
+      }).join("");
+      return `<article class="ipd" data-ped="${h(pd.id)}"><div class="ipd-h"><b>Pedido web</b><span class="tag">${pd.entrega === "delivery" ? "🛵 Delivery" : "🏪 Pickup"}</span><small>${cuando}</small><span class="amt" data-ptot>${money(pd.total)}</span></div>${filas}
+        <div class="pf"><label>Envío cobrado $<input type="number" inputmode="decimal" min="0" step="1" placeholder="0" data-penv aria-label="Envío cobrado"></label></div>
+        <div class="acts"><button class="btn btn-primary" type="button" data-pok>✓ Confirmar venta</button><button class="btn" type="button" data-pfiado>Fiado</button><button class="btn btn-danger" type="button" data-pno>Descartar</button></div></article>`;
+    }).join("");
+  }
+  function totPedido(card) {
+    const pd = pedidos.find(p => p.id === card.dataset.ped); if (!pd) return;
+    const t = pd.items.reduce((a, it, i) => a + it.q * (Number(card.querySelector(`[data-pp="${i}"]`).value) || 0), 0) + (Number(card.querySelector("[data-penv]").value) || 0);
+    card.querySelector("[data-ptot]").textContent = money(t);
+  }
+  async function resolverPedido(card, accion) {
+    const pd = pedidos.find(p => p.id === card.dataset.ped); if (!pd) return;
+    if (accion === "no") {
+      if (!confirm("¿Descartar este pedido? No se registra ninguna venta.")) return;
+      try { const d = await call("POST", { op: "pedidoNo", id: pd.id }); apply(d); render(); toast("Pedido descartado"); } catch (ex) { toast(ex.message, true); }
+      return;
+    }
+    const by = calc(), precios = pd.items.map((_, i) => Number(card.querySelector(`[data-pp="${i}"]`).value));
+    if (pd.items.some((_, i) => card.querySelector(`[data-pp="${i}"]`).value === "") || precios.some(p => !(p >= 0))) { toast("Pon el precio de cada producto.", true); return; }
+    const envio = Number(card.querySelector("[data-penv]").value) || 0;
+    const falta = faltantes(pd, by);
+    if (falta.length && !confirm("No alcanza el stock:\n• " + falta.join("\n• ") + "\n\nRegistra primero la entrada (o corrige en Editar stock) para que las cuentas queden exactas.\n¿Confirmar de todos modos?")) return;
+    let cliente = "";
+    if (accion === "fiado") { cliente = (prompt("¿Quién debe este pedido?") || "").trim(); if (!cliente) return; }
+    const total = pd.items.reduce((a, it, i) => a + it.q * precios[i], 0) + envio;
+    if (!confirm(`¿Confirmar venta${cliente ? " fiada a " + cliente : ""} por ${money(total)}?\nSe descuenta del stock.`)) return;
+    const movsNuevos = pd.items.map((it, i) => ({ tipo: "venta", modo: "pieza", pid: it.pid, producto: it.producto, sabor: it.sabor, piezas: it.q,
+      costo: Math.round(((by[it.pid] || {}).prom || 0) * 100) / 100, precio: precios[i], lista: it.lista, fecha: today(),
+      nota: "Pedido web · " + (pd.entrega === "delivery" ? "delivery" : "pickup"), ...(i === 0 && envio > 0 ? { envio } : {}), ...(cliente ? { credito: true, cliente } : {}) }));
+    card.querySelectorAll("button").forEach(b => (b.disabled = true));
+    try { const d = await call("POST", { op: "pedidoOk", id: pd.id, movs: movsNuevos }); apply(d); mes = today().slice(0, 7); render(); toast(cliente ? "Pedido confirmado como fiado" : "Pedido confirmado · stock actualizado"); }
+    catch (ex) { toast(ex.message, true); card.querySelectorAll("button").forEach(b => (b.disabled = false)); }
   }
 
   function card(r) {
@@ -532,7 +620,7 @@ button.inv-kpi:hover{border-color:var(--line-2)}
     const btn = $i("#iSave"); btn.disabled = true;
     try {
       const d = await call("POST", { op: "add", mov });
-      movs = d.movs; mes = (mov.fecha || today()).slice(0, 7);
+      apply(d); mes = (mov.fecha || today()).slice(0, 7);
       f.classList.add("hidden"); render();
       const r = calc()[mov.pid] || {};
       toast(`${okMsg} · ${mov.producto}: ${r.cerradas || 0} cajas cerradas + ${r.nSueltas || 0} sueltas`);
@@ -600,21 +688,21 @@ button.inv-kpi:hover{border-color:var(--line-2)}
     if (!r || !r.cerradas) return;
     const comp = r.cajas[0].comp;
     if (!confirm(`¿Abrir 1 caja de ${p ? p.nombre : pid}?\nPasan a piezas sueltas: ${listaTxt(comp)}.`)) return;
-    try { const d = await call("POST", { op: "add", mov: { tipo: "abrir", pid, producto: p ? p.nombre : pid, fecha: today() } }); movs = d.movs; render(); toast("Caja abierta"); }
+    try { const d = await call("POST", { op: "add", mov: { tipo: "abrir", pid, producto: p ? p.nombre : pid, fecha: today() } }); apply(d); render(); toast("Caja abierta"); }
     catch (ex) { toast(ex.message, true); }
   }
 
   async function pagar(id) {
     const m = movs.find(x => x.id === id); if (!m) return;
     if (!confirm(`¿${m.cliente || "El cliente"} ya pagó ${money(totalVenta(m) + (m.envio || 0))}?`)) return;
-    try { const d = await call("POST", { op: "pagar", id, pagado: true, fecha: today() }); movs = d.movs; render(); toast("Marcado como pagado"); }
+    try { const d = await call("POST", { op: "pagar", id, pagado: true, fecha: today() }); apply(d); render(); toast("Marcado como pagado"); }
     catch (ex) { toast(ex.message, true); }
   }
 
   async function del(id) {
     const m = movs.find(x => x.id === id); if (!m) return;
     if (!confirm(`¿Borrar este movimiento?\n${m.producto} (${m.fecha})\nEl stock y las cuentas se recalculan.`)) return;
-    try { const d = await call("POST", { op: "del", id }); movs = d.movs; render(); toast("Movimiento borrado"); }
+    try { const d = await call("POST", { op: "del", id }); apply(d); render(); toast("Movimiento borrado"); }
     catch (ex) { toast(ex.message, true); }
   }
 
@@ -634,7 +722,7 @@ button.inv-kpi:hover{border-color:var(--line-2)}
 
   async function load() {
     $i("#invState").textContent = "Cargando…";
-    try { const d = await call("GET"); movs = Array.isArray(d.movs) ? d.movs : []; loaded = true; mes = today().slice(0, 7); render(); }
+    try { const d = await call("GET"); apply(d); loaded = true; mes = today().slice(0, 7); render(); }
     catch (ex) { $i("#invState").textContent = ex.message; }
   }
 
@@ -663,6 +751,18 @@ button.inv-kpi:hover{border-color:var(--line-2)}
   $i("#invMes").addEventListener("change", e => { mes = e.target.value; render(); });
   $i("#invCsv").addEventListener("click", csv);
   $i("#kDueBtn").addEventListener("click", () => { const w = $i("#invDueWrap"); if (!w.classList.contains("hidden")) w.scrollIntoView({ behavior: "smooth", block: "start" }); else toast("Nadie te debe ahorita."); });
+  $i("#invPed").addEventListener("click", e => {
+    const card = e.target.closest("[data-ped]"); if (!card) return;
+    if (e.target.closest("[data-pok]")) resolverPedido(card, "ok");
+    else if (e.target.closest("[data-pfiado]")) resolverPedido(card, "fiado");
+    else if (e.target.closest("[data-pno]")) resolverPedido(card, "no");
+  });
+  $i("#invPed").addEventListener("input", e => { const card = e.target.closest("[data-ped]"); if (card) totPedido(card); });
+  // Revisa pedidos nuevos cada minuto mientras el panel está abierto
+  setInterval(async () => {
+    if (!loaded || document.hidden || !f.classList.contains("hidden")) return;
+    try { const d = await call("GET"); const antes = pedidos.length; apply(d); render(); if (pedidos.length > antes) toast("🛒 Llegó un pedido nuevo de la web"); } catch (_) {}
+  }, 60000);
   $i("#invDue").addEventListener("click", e => { const b = e.target.closest("[data-pay]"); if (b) pagar(b.dataset.pay); });
   $i("#invLog").addEventListener("click", e => {
     const pb = e.target.closest("[data-pay]"); if (pb) return pagar(pb.dataset.pay);
