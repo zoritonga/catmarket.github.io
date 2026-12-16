@@ -9,6 +9,7 @@
 
   /* ---------------- estilos ---------------- */
   const CSS = `
+#invPush.btn-on{border-color:rgba(61,220,151,.55);color:#3DDC97}
 .inv{background:linear-gradient(135deg,rgba(61,220,151,.10),rgba(255,185,56,.05) 45%,var(--surface) 75%)}
 .inv .hs-fire{background:rgba(61,220,151,.14)}
 .inv-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
@@ -169,6 +170,7 @@ button.inv-kpi:hover{border-color:var(--line-2)}
       <div class="inv-acts">
         <button class="btn btn-primary" type="button" data-inv-open="venta">+ Registrar venta</button>
         <button class="btn" type="button" data-inv-open="compra">+ Entró caja</button>
+        <button class="btn" type="button" id="invPush" aria-label="Avisos en este teléfono">🔕 Activar avisos</button>
       </div>
     </div>
     <div class="inv-kpis">
@@ -238,7 +240,7 @@ button.inv-kpi:hover{border-color:var(--line-2)}
 
   async function call(method, body) {
     let r;
-    try { r = await fetch(INV, { method, headers: { "content-type": "application/json", "x-admin-key": KEY }, body: body ? JSON.stringify(body) : undefined, cache: "no-store" }); }
+    try { r = await fetch(INV, { method, headers: { "content-type": "application/json", "x-admin-key": KEY, "x-push-ep": miEp() }, body: body ? JSON.stringify(body) : undefined, cache: "no-store" }); }
     catch (_) { throw new Error("Sin conexión. Revisa tu internet e intenta de nuevo."); }
     const d = await r.json().catch(() => ({}));
     if (r.status === 401) { showLock(); throw new Error("Sesión vencida. Entra de nuevo."); }
@@ -427,7 +429,7 @@ button.inv-kpi:hover{border-color:var(--line-2)}
       costo: Math.round(((by[it.pid] || {}).prom || 0) * 100) / 100, precio: precios[i], lista: it.lista, fecha: today(),
       nota: "Pedido web · " + (pd.entrega === "delivery" ? "delivery" : "pickup"), ...(i === 0 && envio > 0 ? { envio } : {}), ...(cliente ? { credito: true, cliente } : {}) }));
     card.querySelectorAll("button").forEach(b => (b.disabled = true));
-    try { const d = await call("POST", { op: "pedidoOk", id: pd.id, movs: movsNuevos }); apply(d); mes = today().slice(0, 7); render(); toast(cliente ? "Pedido confirmado como fiado" : "Pedido confirmado · stock actualizado"); }
+    try { const d = await call("POST", { op: "pedidoOk", id: pd.id, movs: movsNuevos, aviso: avisoTras(movsNuevos) }); apply(d); mes = today().slice(0, 7); render(); toast(cliente ? "Pedido confirmado como fiado" : "Pedido confirmado · stock actualizado"); }
     catch (ex) { toast(ex.message, true); card.querySelectorAll("button").forEach(b => (b.disabled = false)); }
   }
 
@@ -620,7 +622,7 @@ button.inv-kpi:hover{border-color:var(--line-2)}
   async function guardar(mov, okMsg) {
     const btn = $i("#iSave"); btn.disabled = true;
     try {
-      const d = await call("POST", { op: "add", mov });
+      const d = await call("POST", { op: "add", mov, aviso: avisoTras([mov]) });
       apply(d); mes = (mov.fecha || today()).slice(0, 7);
       f.classList.add("hidden"); render();
       const r = calc()[mov.pid] || {};
@@ -721,10 +723,91 @@ button.inv-kpi:hover{border-color:var(--line-2)}
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }
 
+  /* ---------------- avisos en el teléfono (Web Push) ----------------
+     El teléfono que hace el cambio no se avisa a sí mismo; los demás sí. */
+  const EPK = "cmInvPushEp";
+  const miEp = () => { try { return localStorage.getItem(EPK) || ""; } catch (_) { return ""; } };
+  const pushOk = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+  const esIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const instalada = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const keyBytes = k => Uint8Array.from(atob(k.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((k.length + 3) % 4)), c => c.charCodeAt(0));
+  const keyTxt = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const nombreDisp = () => /iPhone/.test(navigator.userAgent) ? "iPhone" : esIOS ? "iPad" : /Android/.test(navigator.userAgent) ? "Android" : /Mac/.test(navigator.userAgent) ? "Mac" : /Windows/.test(navigator.userAgent) ? "Windows" : "Navegador";
+
+  // Lo que queda en stock después del cambio, para que el aviso diga cuánto hay.
+  function avisoTras(nuevos) {
+    const antes = movs; let by;
+    try { movs = antes.concat(nuevos); by = calc(); } finally { movs = antes; }
+    return [...new Set(nuevos.map(m => m.pid))].map(id => {
+      const r = by[id]; if (!r) return "";
+      if (r.stock <= 0) return `🚫 ${r.nombre} se agotó`;
+      const m = nuevos.find(x => x.pid === id), sv = m.sabor && m.sabor !== SURT ? r.sabores[m.sabor] : null;
+      const sab = m.sabor && m.sabor !== SURT ? ` · ${m.sabor}: ${sv ? sv.s + sv.c : 0}` : "";
+      return `${r.stock <= LOW ? "⚠️ " : ""}Quedan ${r.stock} de ${r.nombre} (${r.cerradas} ${r.cerradas === 1 ? "caja" : "cajas"} + ${r.nSueltas} sueltas)${sab}`;
+    }).filter(Boolean).join(" · ").slice(0, 300);
+  }
+
+  async function miSub() {
+    if (!pushOk) return null;
+    const reg = await navigator.serviceWorker.getRegistration("/");
+    return reg ? reg.pushManager.getSubscription() : null;
+  }
+  async function pintarPush() {
+    const b = $i("#invPush"), s = await miSub().catch(() => null), on = !!s && Notification.permission === "granted";
+    b.textContent = on ? "🔔 Avisos activados" : "🔕 Activar avisos";
+    b.classList.toggle("btn-on", on);
+    return s;
+  }
+  async function activarPush() {
+    if (!pushOk) {
+      toast(esIOS && !instalada() ? "En iPhone: abre el panel en Safari → Compartir → “Agregar a inicio”. Entra desde ese ícono y toca “Activar avisos” ahí." : "Este navegador no permite avisos. Usa Chrome o Safari actualizados.", true);
+      return;
+    }
+    if (Notification.permission !== "granted") { // se pide al instante del toque (iPhone lo exige)
+      const permiso = await Notification.requestPermission();
+      if (permiso !== "granted") { toast(permiso === "denied" ? "Los avisos están bloqueados para esta página: actívalos en los ajustes del navegador o del teléfono." : "Sin permiso no te puedo mandar avisos.", true); return; }
+    } else {
+      const ya = await miSub().catch(() => null);
+      if (ya) {
+        if (!confirm("¿Apagar los avisos en este teléfono?")) return;
+        try { await call("POST", { op: "pushOff", endpoint: ya.endpoint }); } catch (_) {}
+        await ya.unsubscribe().catch(() => {});
+        try { localStorage.removeItem(EPK); } catch (_) {}
+        pintarPush(); toast("Avisos apagados en este teléfono");
+        return;
+      }
+    }
+    const b = $i("#invPush"); b.disabled = true; b.textContent = "Activando…";
+    try {
+      await suscribir(true);
+      const t = await call("POST", { op: "pushTest", endpoint: miEp() });
+      toast(t.ok ? "🔔 Listo: te mandé un aviso de prueba" : "Se activó, pero el aviso de prueba no llegó (" + (t.status || []).join(",") + ")", !t.ok);
+    } catch (ex) { toast(ex.message || "No se pudieron activar los avisos", true); }
+    finally { b.disabled = false; pintarPush(); }
+  }
+  // Registra (o renueva) la suscripción de este teléfono en el servidor.
+  async function suscribir(nueva) {
+    const reg = await navigator.serviceWorker.register("/admin-sw.js", { scope: "/" });
+    await navigator.serviceWorker.ready;
+    const { key } = await call("POST", { op: "pushKey" });
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && sub.options && sub.options.applicationServerKey && keyTxt(sub.options.applicationServerKey) !== key) { await sub.unsubscribe(); sub = null; }
+    if (!sub && !nueva) return;
+    sub = sub || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) });
+    await call("POST", { op: "pushSub", sub: sub.toJSON(), nombre: nombreDisp() });
+    try { localStorage.setItem(EPK, sub.endpoint); } catch (_) {}
+  }
+
+  async function refrescar(avisoNuevo) {
+    if (!loaded || !f.classList.contains("hidden")) return;
+    try { const d = await call("GET"); const antes = pedidos.length; apply(d); render(); if (avisoNuevo && pedidos.length > antes) toast("🛒 Llegó un pedido nuevo de la web"); } catch (_) {}
+  }
+
   async function load() {
     $i("#invState").textContent = "Cargando…";
     try { const d = await call("GET"); apply(d); loaded = true; mes = today().slice(0, 7); render(); }
-    catch (ex) { $i("#invState").textContent = ex.message; }
+    catch (ex) { $i("#invState").textContent = ex.message; return; }
+    if (pushOk && Notification.permission === "granted") suscribir(false).catch(() => {}).then(pintarPush); else pintarPush();
   }
 
   /* ---------------- eventos ---------------- */
@@ -760,10 +843,11 @@ button.inv-kpi:hover{border-color:var(--line-2)}
   });
   $i("#invPed").addEventListener("input", e => { const card = e.target.closest("[data-ped]"); if (card) totPedido(card); });
   // Revisa pedidos nuevos cada minuto mientras el panel está abierto
-  setInterval(async () => {
-    if (!loaded || document.hidden || !f.classList.contains("hidden")) return;
-    try { const d = await call("GET"); const antes = pedidos.length; apply(d); render(); if (pedidos.length > antes) toast("🛒 Llegó un pedido nuevo de la web"); } catch (_) {}
-  }, 60000);
+  setInterval(() => { if (!document.hidden) refrescar(true); }, 60000);
+  // Cuando llega un aviso con el panel abierto, se actualiza al momento
+  if (pushOk) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.inv === "refrescar") refrescar(true); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refrescar(true); });
+  $i("#invPush").addEventListener("click", activarPush);
   $i("#invDue").addEventListener("click", e => { const b = e.target.closest("[data-pay]"); if (b) pagar(b.dataset.pay); });
   $i("#invLog").addEventListener("click", e => {
     const pb = e.target.closest("[data-pay]"); if (pb) return pagar(pb.dataset.pay);
