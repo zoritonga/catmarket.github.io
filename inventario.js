@@ -493,7 +493,7 @@ button.inv-kpi:hover{border-color:var(--line-2)}
     } else { det = pz(m.piezas) + (m.sabor ? " · " + h(m.sabor) : ""); mon = `${h(m.motivo)}<small>costo ${money(m.piezas * m.costo)}</small>`; }
     const t = { venta: "🛍️ Venta", compra: "📦 Entrada", salida: "↩️ Salida", ajuste: "✏️ Ajuste", abrir: "🔓 Abrió caja" }[m.tipo];
     const pay = debe(m) ? `<button class="btn btn-sm" type="button" data-pay="${h(m.id)}">Cobrar</button>` : "";
-    return `<div class="inv-mov"><time>${f}</time><span class="t ${m.tipo}">${t}</span><span class="d" title="${h(m.nota)}">${nom} · ${det}${m.nota ? ` <small>— ${h(m.nota)}</small>` : ""}</span><span class="m">${mon}${pay}</span><button class="btn btn-sm icon btn-danger x" type="button" data-del="${h(m.id)}" aria-label="Borrar movimiento" title="Borrar">✕</button></div>`;
+    return `<div class="inv-mov"><time>${f}</time><span class="t ${m.tipo}">${t}</span><span class="d" title="${h(m.nota)}">${nom} · ${det}${m.nota ? ` <small>— ${h(m.nota)}</small>` : ""}${m.por ? ` <small class="inv-por">· ${h(m.por)}</small>` : ""}</span><span class="m">${mon}${pay}</span><button class="btn btn-sm icon btn-danger x" type="button" data-del="${h(m.id)}" aria-label="Borrar movimiento" title="Borrar">✕</button></div>`;
   }
 
   /* ---------------- formulario ---------------- */
