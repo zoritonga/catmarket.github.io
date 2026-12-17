@@ -37,3 +37,7 @@ Listo:
 - **Modo Hot Sale:** franja roja con cuenta regresiva y descuento en toda la tienda.
 - **Textos de la página:** todos los textos (nombre, portada, catálogo, pasos, contacto, carrito, pie de página, número y mensaje de WhatsApp). Usa el buscador para encontrar uno rápido; «↺ Original» regresa un texto a como estaba.
 - **Descargar respaldo:** guarda una copia (`products.json`) con catálogo, Hot Sale y textos.
+
+## Acceso al panel
+
+Cada administrador entra con su propio usuario y contraseña (apartado **Cuenta** del panel). La sesión queda abierta 180 días en cada teléfono. `ADMIN_PASSWORD` sigue sirviendo como acceso maestro de recuperación: usuario vacío + esa contraseña.
