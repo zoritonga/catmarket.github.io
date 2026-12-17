@@ -193,19 +193,26 @@ label.f textarea:focus{border-color:var(--amber);outline:none}
 .txr{white-space:nowrap;flex:none}
 .txl{align-items:flex-end}
 </style>
+<link rel="stylesheet" href="/panel.css">
+<script>document.documentElement.classList.add("js-anim")</script>
 </head>
 <body>
 
 <!-- BLOQUEO CON PIN -->
 <div id="lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
-  <div class="lock-box" id="lockBox">
+  <div class="lk-art" aria-hidden="true"><span>Cat</span><span>Market</span></div>
+  <form class="lock-box" id="lockBox" novalidate>
     <span class="catlogo" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M12 54c-4-9-4-21 1-29L11 8l13 9c5-2 11-2 16 0l13-9-2 17c5 8 5 20 1 29-6 6-34 6-40 0z" fill="#16141F"/><ellipse cx="24" cy="36" rx="5" ry="5.6" fill="#FFB938"/><ellipse cx="40" cy="36" rx="5" ry="5.6" fill="#FFB938"/><ellipse cx="24" cy="36" rx="1.6" ry="4.4" fill="#16141F"/><ellipse cx="40" cy="36" rx="1.6" ry="4.4" fill="#16141F"/><path d="M30 45h4l-2 2.4z" fill="#FF7A8C"/></svg></span>
-    <h1 id="lockTitle">Cat <b>Market</b></h1>
-    <p>Panel de administración. Ingresa la contraseña para continuar.</p>
-    <input id="pin" type="password" autocomplete="off" aria-label="Contraseña" placeholder="Contraseña">
+    <p class="lk-eye">Panel de administración · Mérida</p>
+    <h1 id="lockTitle"><span class="ln"><span>Hola de</span></span> <span class="ln"><span>nuevo.</span></span></h1>
+    <label class="lk-f" for="lkUser">Usuario</label>
+    <input id="lkUser" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40" placeholder="tu usuario">
+    <label class="lk-f" for="pin">Contraseña</label>
+    <div class="lk-pw"><input id="pin" type="password" autocomplete="current-password" maxlength="200" placeholder="••••••••"><button type="button" id="lkEye" aria-label="Mostrar contraseña" aria-pressed="false">Ver</button></div>
     <div class="err" id="lockErr" role="alert"></div>
-    <button class="btn btn-primary" type="button" id="lockBtn">Entrar</button>
-  </div>
+    <button class="btn btn-primary" type="submit" id="lockBtn">Entrar</button>
+    <p class="lk-hint">Tu sesión se queda abierta en este teléfono hasta que toques “Salir”.<br>¿Primera vez con perfiles? Deja el usuario vacío y usa la contraseña de siempre.</p>
+  </form>
 </div>
 
 <div id="panel" class="hidden">
@@ -474,38 +481,77 @@ const localStore = _L.s, sessStore = _S.s, STORAGE_OK = _L.ok;
 const $ = (s, c = document) => c.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-/* ---------- acceso: contraseña fija (se compara contra su huella, no el texto) ---------- */
-const API = "/api/products";
-let KEY = "", BASE = "0";
-async function hashOf(t) {
-  t = "sv:" + t;
-  try { if (window.crypto && crypto.subtle) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); } } catch (_) {}
-  let h = 5381; for (const c of t) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return "d" + h;
-}
+/* ---------- acceso: perfiles (usuario + contraseña) y sesión guardada en este dispositivo ----------
+   Al entrar, el servidor da un token que se guarda aquí y dura 180 días (se renueva con el uso).
+   Así el panel no se cierra solo; solo sale con “Salir” o si cambian la contraseña. */
+const API = "/api/products", CUENTAS = "/api/cuentas", SES = "cmSesion";
+let KEY = "", BASE = "0", YO = null, USERS = [];
 const lock = $("#lock"), panelEl = $("#panel");
-let fails = 0, blockedUntil = 0;
-function showLock() { panelEl.classList.add("hidden"); lock.classList.remove("hidden"); $("#pin").value = ""; $("#lockErr").textContent = ""; setTimeout(() => { try { $("#pin").focus(); } catch (_) {} }, 30); }
-function openPanel() { lock.classList.add("hidden"); panelEl.classList.remove("hidden"); render(); renderTextos(); }
-async function tryLogin() {
-  const err = $("#lockErr");
-  try {
-    const wait = Math.ceil((blockedUntil - Date.now()) / 1000);
-    if (wait > 0) { err.textContent = "Demasiados intentos. Espera " + wait + " s."; return; }
-    const v = $("#pin").value; let r;
-    try { r = await fetch(API + "?auth=1", { headers: { "x-admin-key": v }, cache: "no-store" }); }
-    catch (_) { err.textContent = "Sin conexión con el servidor. Esta página debe abrirse desde tu sitio en Netlify."; return; }
-    if (r.status === 404) { err.textContent = "El servidor aún no está activo (no se encontró /api/products). Revisa el despliegue."; return; }
-    if (r.ok) { fails = 0; KEY = v; try { await loadRemote(); } catch (_) { err.textContent = "Entró, pero no se pudo cargar el catálogo. Recarga la página."; return; } openPanel(); return; }
-    if (r.status >= 500) { err.textContent = "Error del servidor. Intenta de nuevo en un momento."; return; }
-    fails++; $("#pin").value = "";
-    if (fails >= 5) { blockedUntil = Date.now() + 30000; fails = 0; err.textContent = "Demasiados intentos. Espera 30 s."; }
-    else err.textContent = "Contraseña incorrecta.";
-    $("#pin").focus();
-  } catch (ex) { err.textContent = "No se pudo continuar: " + (ex && ex.message ? ex.message : ex); }
+const disp = () => /iPhone/.test(navigator.userAgent) ? "iPhone" : /iPad/.test(navigator.userAgent) ? "iPad" : /Android/.test(navigator.userAgent) ? "Android" : /Mac/.test(navigator.userAgent) ? "Mac" : /Windows/.test(navigator.userAgent) ? "Windows" : "Navegador";
+function showLock(msg) {
+  KEY = ""; YO = null; localStore.removeItem(SES);
+  panelEl.classList.add("hidden"); lock.classList.remove("hidden"); document.body.classList.add("locked");
+  $("#pin").value = ""; $("#lockErr").textContent = typeof msg === "string" ? msg : "";
+  setTimeout(() => { try { ($("#lkUser").value ? $("#pin") : $("#lkUser")).focus(); } catch (_) {} }, 30);
 }
-$("#lockBtn").addEventListener("click", tryLogin);
-$("#pin").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); tryLogin(); } });
-$("#btnOut").addEventListener("click", showLock);
+function openPanel() { lock.classList.add("hidden"); panelEl.classList.remove("hidden"); document.body.classList.remove("locked"); render(); renderTextos(); }
+function setYo(d) { YO = d.yo; USERS = d.users || []; if (YO && YO.usuario) localStore.setItem("cmUltimoUsuario", YO.usuario); document.dispatchEvent(new CustomEvent("cm:yo", { detail: d })); }
+// Llamada a /api/cuentas con la sesión actual
+async function cuentas(op, extra = {}) {
+  let r;
+  try { r = await fetch(CUENTAS, { method: "POST", headers: { "content-type": "application/json", "x-admin-key": KEY }, body: JSON.stringify({ op, ...extra }), cache: "no-store" }); }
+  catch (_) { throw new Error("Sin conexión. Revisa tu internet."); }
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { showLock("Tu sesión terminó. Entra de nuevo."); throw new Error(d.error || "Sesión vencida"); }
+  if (!r.ok) throw new Error(d.error || "Error " + r.status);
+  if (d.yo) setYo(d);
+  return d;
+}
+async function entrarCon(token, d) {
+  KEY = token; localStore.setItem(SES, token); setYo(d);
+  try { await loadRemote(); } catch (_) { $("#lockErr").textContent = "Entró, pero no se pudo cargar el catálogo. Recarga la página."; return; }
+  openPanel();
+}
+async function tryLogin(e) {
+  if (e) e.preventDefault();
+  const err = $("#lockErr"), btn = $("#lockBtn");
+  const usuario = $("#lkUser").value.trim(), clave = $("#pin").value;
+  if (!clave) { err.textContent = "Escribe tu contraseña."; $("#pin").focus(); return; }
+  btn.disabled = true; btn.textContent = "Entrando…"; err.textContent = "";
+  try {
+    let r;
+    try { r = await fetch(CUENTAS, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ op: "entrar", usuario, clave, disp: disp() }), cache: "no-store" }); }
+    catch (_) { err.textContent = "Sin conexión con el servidor. Revisa tu internet."; return; }
+    if (r.status === 404) { err.textContent = "El servidor aún no está activo (falta /api/cuentas). Revisa el despliegue."; return; }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) { err.textContent = d.error || "No se pudo entrar."; $("#pin").value = ""; $("#pin").focus(); return; }
+    await entrarCon(d.token, d);
+  } catch (ex) { err.textContent = "No se pudo continuar: " + (ex && ex.message ? ex.message : ex); }
+  finally { btn.disabled = false; btn.textContent = "Entrar"; }
+}
+// Al abrir: si este dispositivo ya tiene sesión, entra directo
+async function boot() {
+  const t = localStore.getItem(SES);
+  $("#lkUser").value = localStore.getItem("cmUltimoUsuario") || "";
+  if (!t) { showLock(); return; }
+  KEY = t; document.body.classList.add("booting");
+  try {
+    const r = await fetch(CUENTAS, { method: "POST", headers: { "content-type": "application/json", "x-admin-key": t }, body: JSON.stringify({ op: "yo" }), cache: "no-store" });
+    if (r.status === 401) { showLock("Tu sesión terminó. Entra de nuevo."); return; }
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    setYo(d); await loadRemote(); openPanel();
+  } catch (_) { // sin internet: se reintenta solo, sin borrar la sesión
+    lock.classList.remove("hidden"); $("#lockErr").textContent = "Sin conexión. Reintentando…"; setTimeout(boot, 5000);
+  } finally { document.body.classList.remove("booting"); }
+}
+$("#lockBox").addEventListener("submit", tryLogin);
+$("#lkEye").addEventListener("click", () => { const p = $("#pin"), ver = p.type === "password"; p.type = ver ? "text" : "password"; $("#lkEye").textContent = ver ? "Ocultar" : "Ver"; $("#lkEye").setAttribute("aria-pressed", String(ver)); });
+$("#btnOut").addEventListener("click", async () => {
+  if (!confirm("¿Cerrar sesión en este dispositivo?")) return;
+  try { await cuentas("salir"); } catch (_) {}
+  showLock();
+});
 
 /* ---------- datos ---------- */
 const slug = t => String(t || "producto").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30) || "producto";
@@ -536,7 +582,7 @@ async function push() {
     const r = await fetch(API, { method: "POST", headers: { "content-type": "application/json", "x-admin-key": KEY }, body: JSON.stringify({ base: BASE, products: withAn(withTx(clean())), hotsale: cleanHot(), textos: cleanTx(), anuncio: cleanAn() }) });
     const d = await r.json().catch(() => ({}));
     if (r.status === 409) { setPub("conflict"); toast("Otro dispositivo editó el catálogo. Recarga la página.", true); again = false; }
-    else if (r.status === 401) { toast("Sesión inválida. Entra de nuevo.", true); showLock(); }
+    else if (r.status === 401) { toast("Tu sesión terminó. Entra de nuevo.", true); showLock("Tu sesión terminó. Entra de nuevo."); }
     else if (!r.ok) throw new Error(d.error || "Error " + r.status);
     else { BASE = d.updated; setPub("ok"); }
   } catch (e) { setPub("error", (e && e.message) || ""); clearTimeout(saveT); saveT = setTimeout(() => { saveT = 0; push(); }, 4000); }
@@ -827,8 +873,9 @@ $("#txReset").addEventListener("click", () => {
   textos = {}; renderTextos(); $("#txSearch").value = ""; save(true); toast("Textos originales restaurados");
 });
 /* ---------- inicio ---------- */
-showLock();
+boot();
 </script>
 <script src="/inventario.js"></script>
+<script src="/panel.js"></script>
 </body>
 </html>
