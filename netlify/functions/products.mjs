@@ -1,11 +1,11 @@
 // Cat Market · API del catálogo (Netlify Function + Netlify Blobs)
 // GET  /api/products            -> catálogo, Hot Sale y textos (público)
 // GET  /api/products?v=<ver>    -> { unchanged: true } si no hubo cambios
-// GET  /api/products?auth=1     -> valida la contraseña del panel (header x-admin-key)
+// GET  /api/products?auth=1     -> valida la sesión del panel (header x-admin-key: token de perfil o contraseña maestra)
 // POST /api/products            -> guarda (requiere x-admin-key). Body: { base, products, hotsale, textos }
-// La contraseña se configura en Netlify: Site configuration > Environment variables > ADMIN_PASSWORD
+// Los perfiles y sesiones viven en netlify/lib/sesion.mjs. ADMIN_PASSWORD (Netlify > Environment variables) queda como acceso maestro.
 import { getStore } from "@netlify/blobs";
-import { timingSafeEqual, createHash } from "node:crypto";
+import { quien, maestra } from "../lib/sesion.mjs";
 
 const KEY = "catalogo";
 const MAX_BYTES = 5.5 * 1024 * 1024; // límite de Netlify Functions (~6 MB por petición)
@@ -16,16 +16,8 @@ const json = (data, status = 200) =>
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
   });
 
-function adminPassword() {
-  return (globalThis.Netlify?.env?.get("ADMIN_PASSWORD") ?? process.env.ADMIN_PASSWORD ?? "").trim();
-}
-function isAdmin(req) {
-  const pass = adminPassword();
-  if (!pass) return false;
-  const a = createHash("sha256").update(req.headers.get("x-admin-key") || "").digest();
-  const b = createHash("sha256").update(pass).digest();
-  return timingSafeEqual(a, b);
-}
+const adminPassword = maestra;
+const isAdmin = async req => !!(await quien(req));
 
 export default async (req) => {
   const url = new URL(req.url);
@@ -34,7 +26,7 @@ export default async (req) => {
   if (req.method === "GET") {
     if (url.searchParams.has("auth")) {
       if (!adminPassword()) return json({ error: "Falta configurar ADMIN_PASSWORD en Netlify." }, 500);
-      return isAdmin(req) ? json({ ok: true }) : json({ error: "Contraseña incorrecta" }, 401);
+      return (await isAdmin(req)) ? json({ ok: true }) : json({ error: "Contraseña incorrecta" }, 401);
     }
     const data = await store.get(KEY, { type: "json" });
     if (!data) return json({ updated: "0" }); // aún sin guardar: la tienda usa su catálogo integrado
@@ -45,7 +37,7 @@ export default async (req) => {
 
   if (req.method === "POST") {
     if (!adminPassword()) return json({ error: "Falta configurar ADMIN_PASSWORD en Netlify." }, 500);
-    if (!isAdmin(req)) return json({ error: "No autorizado" }, 401);
+    if (!(await isAdmin(req))) return json({ error: "No autorizado" }, 401);
     const raw = await req.text();
     if (raw.length > MAX_BYTES) return json({ error: "El catálogo es demasiado pesado. Usa fotos más ligeras." }, 413);
     let body;
