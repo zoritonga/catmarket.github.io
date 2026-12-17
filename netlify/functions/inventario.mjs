@@ -1,12 +1,12 @@
 // Inventario privado de Cat Market: compras por caja, ventas a precio real y salidas.
-// Vive en /.netlify/functions/inventario. Todo pide la contraseña del panel (se valida contra
-// /api/products?auth=1), salvo op "pedido": la tienda avisa que alguien envió su carrito por
+// Vive en /.netlify/functions/inventario. Todo pide la sesión de un perfil del panel
+// (netlify/lib/sesion.mjs), salvo op "pedido": la tienda avisa que alguien envió su carrito por
 // WhatsApp. Ese pedido queda pendiente y solo cuenta en el stock cuando el panel lo confirma.
 import { getStore } from "@netlify/blobs";
+import { quien } from "../lib/sesion.mjs";
 
 const KEY = "movimientos";
 const MAX_MOVS = 20000;
-const okKeys = new Map(); // huella de contraseña -> vence (ms)
 const PED_KEY = "pedidos";
 const MAX_PEND = 300;
 const hits = new Map(); // ip -> [ms] para frenar abusos del endpoint público
@@ -18,18 +18,6 @@ const json = (data, status = 200) =>
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" },
   });
 
-async function authorized(req) {
-  const key = req.headers.get("x-admin-key") || "";
-  if (!key || key.length > 300) return false;
-  const now = Date.now();
-  if ((okKeys.get(key) || 0) > now) return true;
-  const r = await fetch(new URL("/api/products?auth=1", req.url), {
-    headers: { "x-admin-key": key },
-    cache: "no-store",
-  });
-  if (r.ok) okKeys.set(key, now + 10 * 60 * 1000);
-  return r.ok;
-}
 
 const num = (v, min, max) => {
   const n = Math.round(Number(v) * 100) / 100;
@@ -189,6 +177,7 @@ function cleanMov(m) {
     sabor: txt(m.sabor, 40),
     nota: txt(m.nota, 160),
     creado: Date.now(),
+    ...(m.por ? { por: txt(m.por, 40) } : {}),
   };
   if (tipo === "compra") {
     const cajas = num(m.cajas, 0, 1000), porCaja = num(m.porCaja, 1, 1000), costo = num(m.costo, 0, 1e6);
@@ -224,7 +213,10 @@ export default async (req, context) => {
     const body = req.method === "POST" ? await req.json().catch(() => null) : null;
     if (body && body.op === "pedido") return await nuevoPedido(req, body, store, context);
 
-    if (!(await authorized(req))) return json({ error: "No autorizado" }, 401);
+    const quienEs = await quien(req);
+    if (!quienEs) return json({ error: "No autorizado" }, 401);
+    const por = quienEs.id === "maestra" ? "" : quienEs.nombre;
+    const firma = m => (por ? { ...m, body: m.body + " · por " + por } : m);
     const data = (await store.get(KEY, { type: "json" })) || { movs: [], updated: 0 };
     const ped = (await store.get(PED_KEY, { type: "json" })) || { list: [] };
     const out = () => json({ ...data, pedidos: ped.list });
@@ -263,6 +255,7 @@ export default async (req, context) => {
         const nuevos = (Array.isArray(body.movs) ? body.movs : []).slice(0, 60).map(cleanMov);
         if (!nuevos.length || nuevos.some(m => !m || m.tipo !== "venta")) return json({ error: "Datos incompletos" }, 400);
         if (data.movs.length + nuevos.length > MAX_MOVS) return json({ error: "Historial lleno: descarga el respaldo y limpia" }, 400);
+        if (por) nuevos.forEach(m => (m.por = txt(por, 40)));
         data.movs.push(...nuevos);
         data.updated = Date.now();
         await store.setJSON(KEY, data);
@@ -271,7 +264,7 @@ export default async (req, context) => {
       await store.setJSON(PED_KEY, ped);
       if (body.op === "pedidoOk") {
         const v = data.movs.slice(-pd.items.length), tot = v.reduce((a, m) => a + m.piezas * m.precio + (m.envio || 0), 0);
-        await luego(context, avisar(store, req, conAviso({ title: `✅ Pedido web confirmado · ${pesos(tot)}${v[0] && v[0].credito ? " (fiado)" : ""}`, body: lineaItems(pd.items) }), yo));
+        await luego(context, avisar(store, req, firma(conAviso({ title: `✅ Pedido web confirmado · ${pesos(tot)}${v[0] && v[0].credito ? " (fiado)" : ""}`, body: lineaItems(pd.items) })), yo));
       }
       return out();
     }
@@ -281,6 +274,7 @@ export default async (req, context) => {
       const mov = cleanMov(body.mov);
       if (!mov) return json({ error: "Datos incompletos" }, 400);
       if (data.movs.length >= MAX_MOVS) return json({ error: "Historial lleno: descarga el respaldo y limpia" }, 400);
+      if (por) mov.por = txt(por, 40);
       data.movs.push(mov);
       msg = conAviso(msgMov(mov));
     } else if (body.op === "del") {
@@ -306,7 +300,7 @@ export default async (req, context) => {
 
     data.updated = Date.now();
     await store.setJSON(KEY, data);
-    if (msg) await luego(context, avisar(store, req, msg, yo));
+    if (msg) await luego(context, avisar(store, req, firma(msg), yo));
     return out();
   } catch (e) {
     return json({ error: "Error del servidor" }, 500);
